@@ -61,7 +61,7 @@ designing. There is nothing to host and no key to issue.
 
 - Node 20 or newer (built and tested on 24).
 - For `render_patch` and the design cross-check: the plugin repo built beside this one, or `BOSYN_BINARY` pointing at its `BoSynTest`. Everything else works without it.
-- For the `plugin_*` tools: Box Of Synths running on the same machine with METHOD set to MCP.
+- For the `plugin_*` tools: Box Of Synths 1.0.2 or later open on the same machine. It reads its Inbox every two seconds whatever method is chosen; `plugin_read_requests` (requests the player types) waits for the Agent method, which is not selectable yet in 1.0.2.
 
 ## What works today
 
@@ -69,7 +69,7 @@ Everything except the knowledge base. With this repository alone:
 
 - the contract tools (`get_capabilities`, `list_params`, `get_schema`, `validate_patch`, `clamp_patch`, `set_param`, slots, themes) work in full;
 - `design_patch` designs from its built-in rules; with the knowledge base it also matches named synths, records and artists;
-- the `plugin_*` tools drive Box Of Synths running on the same machine (set METHOD to MCP in the synth);
+- the `plugin_*` tools drive Box Of Synths while it is open on the same machine: load a patch, ask for a design (made from the database unless you allow agents to spend in Settings, Advanced), set a theme, draw a wave;
 - `search_knowledge` and `resolve_identity` answer, but find nothing until the knowledge base is installed.
 
 The knowledge base ships with the Box Of Synths app. To use it, point `BOSYN_DATA_DIR` at its data folder.
