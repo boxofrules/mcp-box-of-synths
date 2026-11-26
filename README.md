@@ -63,10 +63,21 @@ designing. There is nothing to host and no key to issue.
 - For `render_patch` and the design cross-check: the plugin repo built beside this one, or `BOSYN_BINARY` pointing at its `BoSynTest`. Everything else works without it.
 - For the `plugin_*` tools: Box Of Synths running on the same machine with METHOD set to MCP.
 
+## What works today
+
+Everything except the knowledge base. With this repository alone:
+
+- the contract tools (`get_capabilities`, `list_params`, `get_schema`, `validate_patch`, `clamp_patch`, `set_param`, slots, themes) work in full;
+- `design_patch` designs from its built-in rules; with the knowledge base it also matches named synths, records and artists;
+- the `plugin_*` tools drive Box Of Synths running on the same machine (set METHOD to MCP in the synth);
+- `search_knowledge` and `resolve_identity` answer, but find nothing until the knowledge base is installed.
+
+The knowledge base ships with the Box Of Synths app. To use it, point `BOSYN_DATA_DIR` at its data folder.
+
 ## Installation
 
 ```bash
-git clone <this repository> mcp-box-of-synths
+git clone https://github.com/boxofrules/mcp-box-of-synths.git
 cd mcp-box-of-synths
 npm install
 npm run build

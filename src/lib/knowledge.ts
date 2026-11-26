@@ -35,7 +35,8 @@ function readOptional(file: string): Record<string, unknown> {
 
 export function loadKnowledgeBase(): KnowledgeBase {
   if (!cached) {
-    const raw = JSON.parse(readFileSync(KNOWLEDGE_JSON_PATH, 'utf8'));
+    // the knowledge base ships with the app, not this repository: missing means empty, never a crash
+    const raw = readOptional(KNOWLEDGE_JSON_PATH) as Record<string, any>;
     const genres = readOptional(GENRES_JSON_PATH);
     const glossary = readOptional(GLOSSARY_JSON_PATH);
     const dx7 = readOptional(DX7_JSON_PATH);
@@ -58,7 +59,7 @@ export function loadKnowledgeBase(): KnowledgeBase {
       drum_machines: Array.isArray(raw.drum_machines) ? raw.drum_machines : [],
       genres: Array.isArray(genres.genres) ? (genres.genres as unknown[]) : [],
       glossary: [...(Array.isArray(glossary.glossary) ? (glossary.glossary as unknown[]) : []), ...(Array.isArray(dx7.glossary) ? (dx7.glossary as unknown[]) : [])],
-      source: typeof raw.source === 'string' ? raw.source : '',
+      source: typeof raw.source === 'string' ? raw.source : existsSync(KNOWLEDGE_JSON_PATH) ? '' : 'not installed: the knowledge base ships with the Box Of Synths app (set BOSYN_DATA_DIR to its data folder)',
     };
   }
   return cached;

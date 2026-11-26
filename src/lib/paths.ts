@@ -12,14 +12,18 @@ function repoRootFrom(moduleUrl: string): string {
 export const REPO_ROOT = repoRootFrom(import.meta.url);
 
 export const PARAMS_JSON_PATH = path.join(REPO_ROOT, 'data', 'params.generated.json');
-export const KNOWLEDGE_JSON_PATH = path.join(REPO_ROOT, 'data', 'synths.json');
-export const CHARTS_JSON_PATH = path.join(REPO_ROOT, 'data', 'charts.json');
-export const ALBUMS_JSON_PATH = path.join(REPO_ROOT, 'data', 'albums.json');
-export const MARKETS_JSON_PATH = path.join(REPO_ROOT, 'data', 'markets.json');
-export const ARTISTS_JSON_PATH = path.join(REPO_ROOT, 'data', 'artists.json');
-export const GENRES_JSON_PATH = path.join(REPO_ROOT, 'data', 'genres.json');
-export const GLOSSARY_JSON_PATH = path.join(REPO_ROOT, 'data', 'glossary.json');
-export const DX7_JSON_PATH = path.join(REPO_ROOT, 'data', 'dx7.json');
+/** Where the knowledge base lives. It is proprietary and not in the public repository: the
+ *  Box Of Synths installer ships it, and points the server at it with BOSYN_DATA_DIR. Without
+ *  it the server still runs; the knowledge tools answer that the database is not installed. */
+export const KB_DIR = process.env.BOSYN_DATA_DIR ?? path.join(REPO_ROOT, 'data');
+export const KNOWLEDGE_JSON_PATH = path.join(KB_DIR, 'synths.json');
+export const CHARTS_JSON_PATH = path.join(KB_DIR, 'charts.json');
+export const ALBUMS_JSON_PATH = path.join(KB_DIR, 'albums.json');
+export const MARKETS_JSON_PATH = path.join(KB_DIR, 'markets.json');
+export const ARTISTS_JSON_PATH = path.join(KB_DIR, 'artists.json');
+export const GENRES_JSON_PATH = path.join(KB_DIR, 'genres.json');
+export const GLOSSARY_JSON_PATH = path.join(KB_DIR, 'glossary.json');
+export const DX7_JSON_PATH = path.join(KB_DIR, 'dx7.json');
 export const SERVER_CARD_PATH = path.join(REPO_ROOT, 'resources', 'server-card.json');
 
 /** Where BoSynTest is expected to live if it has been built locally. Overridable so a
