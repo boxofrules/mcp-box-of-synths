@@ -86,16 +86,14 @@ test('the ir.pre_gain id/field-name mismatch: registry id "ir.pre_gain" addresse
 test('analogue.voice and analogue.amount are registered with the right kind/range/default (10 Sep 2026)', () => {
   const voice = findParam('analogue.voice')!;
   assert.ok(voice, 'analogue.voice must be a known param id');
-  assert.equal(voice.kind, 'choice');
-  assert.equal(voice.min, 0);
-  assert.equal(voice.max, 19);
-  assert.equal(voice.default, 4);
-  assert.equal(voice.choices?.length, 20);
-  assert.equal(voice.choices?.[4], 'Clean 01');
+  assert.equal(voice.kind, 'int'); // the UI value, 1..20; the recipe JSON field is 0..19
+  assert.equal(voice.min, 1);
+  assert.equal(voice.max, 20);
+  assert.equal(voice.default, 5);
 
   const amount = findParam('analogue.amount')!;
   assert.ok(amount, 'analogue.amount must be a known param id');
-  assert.equal(amount.kind, 'int');
+  assert.equal(amount.kind, 'float');
   assert.equal(amount.min, 0);
   assert.equal(amount.max, 100);
   assert.equal(amount.default, 0);
@@ -105,14 +103,16 @@ test('analogue.voice and analogue.amount get/set round-trip through a fresh patc
   const p = parsePatch({});
   const voice = findParam('analogue.voice')!;
   const amount = findParam('analogue.amount')!;
-  assert.equal(voice.get(p), 4);
+  assert.equal(voice.get(p), 5); // stored 4 (recipe JSON), shown as 5
   assert.equal(amount.get(p), 0);
   voice.set(p, 10);
   amount.set(p, 55);
   assert.equal(voice.get(p), 10);
+  assert.equal(serializePatch(p).analogue && (serializePatch(p).analogue as any).voice, 9, 'the recipe stores one lower');
   assert.equal(amount.get(p), 55);
   voice.set(p, 99);
   amount.set(p, 500);
-  assert.equal(voice.get(p), 19);
+  assert.equal(voice.get(p), 20);
+  assert.equal((serializePatch(p).analogue as any).voice, 19);
   assert.equal(amount.get(p), 100);
 });

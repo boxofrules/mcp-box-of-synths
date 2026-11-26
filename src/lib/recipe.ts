@@ -1,3 +1,5 @@
+import { CONTRACT_JSON_PATH } from './paths.js';
+import { readFileSync } from 'node:fs';
 // A faithful TypeScript port of inst-box-of-synths/Source/SynthRecipe.h's
 // bos_synth::Patch::fromVar() / toVar(). Mirrors its defaults, clamps and quirks
 // deliberately -- including two real asymmetries found by close reading:
@@ -7,27 +9,51 @@
 //     how many slots toVar serializes. Slots beyond numOscs still exist and are still
 //     addressable by the parameter registry (osc3.wave on a 1-osc patch is a real,
 //     settable value -- it just won't appear in the JSON until numOscs is raised).
-//     `lfos` has no such count; it is always a FIXED 2-element array that's ALWAYS
+//     `lfos` has no such count; it is always a FIXED 3-element array (two before 15 Sep 2026) that's ALWAYS
 //     fully serialized, and any slot the input didn't specify keeps the struct's
 //     compiled defaults (dest="pitch"), not the per-field parse default used when an
 //     lfo object IS present but missing that one key (dest="cutoff"). Same fixed
 //     shape as oscs' backing store, different fallback -- verified in SynthRecipe.h.
 //  2. `schema`: fromVar defaults a *missing* schema to 1, but toVar always writes
-//     the current kSchemaVersion (2) regardless of what was read in. The read value
-//     is effectively inert. We keep it anyway, for fidelity, and always serialise 2.
+//     the current kSchemaVersion regardless of what was read in. The read value
+//     is effectively inert. We keep it anyway, for fidelity, and always serialise the current one.
 
-export const SCHEMA_VERSION = 2;
 
-export const WAVE_NAMES = ['saw', 'square', 'pulse', 'tri', 'sine', 'harmonic'] as const;
-export const LFO_SHAPE_NAMES = ['tri', 'sine', 'square', 'saw', 'sh'] as const;
-export const LFO_DEST_NAMES = ['pitch', 'cutoff', 'amp', 'pw', 'formant'] as const;
-/** lfos[].sync (14 Sep 2026): "" is free-running at rate_hz; a note value locks the LFO's rate
- *  and phase to the host tempo (see SynthRecipe.h's tempo-sync doc). Unknown strings fall back
- *  to "" (free), matching the file's not-found convention for closed vocabularies. */
-export const LFO_SYNC_NAMES = ['', '1/1', '1/2', '1/4', '1/8', '1/16', '1/32', '1/4d', '1/8d', '1/16d', '1/4t', '1/8t', '1/16t'] as const;
-export const FILTER_TYPE_NAMES = ['lp24', 'lp12', 'hp12', 'bp12'] as const;
+/** The closed word lists of the recipe. They are NOT written here: scripts/extract-contract.mjs reads
+ *  them from the app's source into data/contract.generated.json, so they cannot drift from the app
+ *  again (26 Nov 2026: this file still said schema 2, two LFOs and six waves while the app wrote
+ *  schema 3, three LFOs and 66 waves, and validate_patch rejected nearly every sound the app saved). */
+interface Contract {
+  schema: number; granular_schema: number; lfo_count: number; classic_waves: number;
+  waves: string[]; lfo_shapes: string[]; lfo_dests: string[]; filter_types: string[]; filter2_types: string[];
+  filter2_routings: string[]; pitch_env_dests: string[]; sync: string[]; width_modes: string[]; vowels: string[];
+  link_sources: string[]; link_targets: string[]; control_targets: string[]; fx_refs: string[];
+}
+const CONTRACT = JSON.parse(readFileSync(CONTRACT_JSON_PATH, 'utf8')) as Contract;
+
+/** The schema this server writes for an ordinary sound, and for a granular one. */
+export const SCHEMA_VERSION = CONTRACT.schema;
+export const GRANULAR_SCHEMA_VERSION = CONTRACT.granular_schema;
+export const LFO_COUNT = CONTRACT.lfo_count;
+
+/** oscs[].wave: the six classic words, then every wave in the bank by its slug. */
+export const WAVE_NAMES: readonly string[] = CONTRACT.waves;
+export const CLASSIC_WAVE_COUNT = CONTRACT.classic_waves;
+/** lfos[].shape: the five classics, then every bank wave. */
+export const LFO_SHAPE_NAMES: readonly string[] = CONTRACT.lfo_shapes;
+export const LFO_DEST_NAMES: readonly string[] = CONTRACT.lfo_dests;
+/** lfos[].sync and fx.delay.sync: "" is free-running; a note value locks to the host tempo. */
+export const LFO_SYNC_NAMES: readonly string[] = CONTRACT.sync;
+export const FILTER_TYPE_NAMES: readonly string[] = CONTRACT.filter_types;
+export const FILTER2_TYPE_NAMES: readonly string[] = CONTRACT.filter2_types;
+export const FILTER2_ROUTING_NAMES: readonly string[] = CONTRACT.filter2_routings;
+export const PITCH_ENV_DEST_NAMES: readonly string[] = CONTRACT.pitch_env_dests;
+export const WIDTH_MODE_NAMES: readonly string[] = CONTRACT.width_modes;
+export const VOWEL_NAMES: readonly string[] = CONTRACT.vowels;
 export const SUB_WAVE_NAMES = ['square', 'sine'] as const;
-export const FAMILIES = ['lead', 'bass', 'pad', 'pluck', 'keys', 'arp', 'fx'] as const;
+/** family is a label the app shows and the designer steers by; the app itself accepts any word
+ *  (a sound started from scratch is "init", a drum is "drum"). These are the ones it writes. */
+export const FAMILIES = ['lead', 'bass', 'pad', 'pluck', 'keys', 'arp', 'fx', 'init', 'drum', 'perc'] as const;
 export const IR_SOURCES = ['library', 'file', 'url'] as const;
 export const ANALOGUE_VOICE_NAMES = [
   'Weight 01', 'Warm 01', 'Big 01', 'Outlier 01', 'Clean 01', 'Outlier 02', 'Bright 01', 'Tidy 01',
@@ -35,50 +61,16 @@ export const ANALOGUE_VOICE_NAMES = [
   'Tidy 02', 'Smooth 01', 'Warm 02', 'Smooth 02',
 ] as const;
 
-/** target strings the recipe's macro `controls[].maps[].target` may reference
- *  (documented verbatim in the SynthRecipe.h header comment, and implemented in
- *  Patch::resolved()). */
-export const CONTROL_TARGETS = [
-  'filter.cutoff_oct',
-  'filter.res',
-  'filter.env_amount',
-  'osc.detune_cents',
-  'osc.unison_detune_cents',
-  'osc.fm_index',
-  'osc.fm_index_abs',
-  'osc.feedback',
-  'amp_env.a_ms',
-  'amp_env.d_ms',
-  'amp_env.s',
-  'amp_env.r_ms',
-  'filter_env.a_ms',
-  'filter_env.d_ms',
-  'filter_env.s',
-  'filter_env.r_ms',
-  'lfo1.rate_hz',
-  'lfo1.amount',
-  'fx.chorus.mix',
-  'fx.delay.mix',
-  'glide_ms',
-  'sub.level',
-  'noise',
-  'filter.drive', // SATURATION (6 Sep 2026)
-  'analogue.amount', // ANALOGUE (10 Sep 2026)
-] as const;
-
-/** links[].source: an LFO, an envelope, a per-note value, a macro ("macro:<id>"), another row
- *  ("row:<n>") or the plugin's sidechain input. */
-export const LINK_SOURCES = ['lfo1', 'lfo2', 'amp_env', 'filter_env', 'velocity', 'keytrack', 'random', 'sidechain'] as const;
+/** controls[].maps[].target: what a macro may move (Patch::resolved() in SynthRecipe.h). */
+export const CONTROL_TARGETS: readonly string[] = [...new Set([...CONTRACT.control_targets, 'analogue.amount'])];
+/** links[].source: an LFO, an envelope, a per-note or performance value, a macro ("macro:<id>"),
+ *  another row ("row:<n>") or the plugin's sidechain input (ModMatrix.h). */
+export const LINK_SOURCES: readonly string[] = CONTRACT.link_sources;
 /** links[].target keys (ModMatrix.h). */
-export const LINK_TARGETS = [
-  'pitch', 'osc1.detune', 'osc2.detune', 'osc3.detune', 'osc1.pw', 'osc2.pw', 'osc3.pw',
-  'osc1.level', 'osc2.level', 'osc3.level', 'spread', 'sub.level', 'noise', 'filter.cutoff', 'filter.res',
-  'filter.drive', 'amp', 'pan', 'fx.chorus.mix', 'fx.delay.mix', 'ir.mix',
-  'fx.fuzz.amount', 'fx.octave.mix', 'fx.br108.colour', 'fx.crush.bits', 'fx.flange.amount', 'fx.phaser.amount',
-] as const;
+export const LINK_TARGETS: readonly string[] = CONTRACT.link_targets;
 export const SLOT_KINDS = ['param', 'macro', 'mod', 'ir', 'fx'] as const;
-/** The post processing tiles a slot of kind "fx" can name. */
-export const FX_REFS = ['fx.fuzz', 'fx.drive', 'fx.octave', 'fx.br108', 'fx.crush', 'fx.formant', 'fx.flange', 'fx.phaser', 'fx.chorus', 'fx.delay'] as const;
+/** The post processing tiles a slot of kind "fx" can name; "fx.file.<name>" is an effect file. */
+export const FX_REFS: readonly string[] = CONTRACT.fx_refs;
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
@@ -124,6 +116,14 @@ export interface OscSpec {
   fmEnv: number;
   feedback: number;
   harmonics: number[];
+  /** 15 Sep 2026 on: hard sync and ring from the oscillator before, inverted output, and a morph
+   *  towards one of the five classic waves. Phases ride with a drawn harmonic wave. */
+  sync: boolean;
+  ring: boolean;
+  invert: boolean;
+  morph: number;
+  morphTo: number;
+  harmonicPhases: number[] | null;
 }
 export interface EnvSpec {
   aMs: number;
@@ -139,10 +139,13 @@ export interface LfoSpec {
   delayMs: number;
   /** "" free-running at rateHz, or a note value that locks rate and phase to the host tempo (14 Sep 2026). */
   sync: number;
+  keytrack: boolean;
 }
 export interface ControlMap {
   target: string;
   scale: number;
+  off: boolean;
+  bake: number;
 }
 export interface Control {
   id: string;
@@ -162,6 +165,8 @@ export interface Slot {
   ref: string;
   label: string;
   locked: boolean;
+  bypassed: boolean;
+  position: number; // fx tiles only; -1 when the app has not placed it
 }
 export interface Link {
   source: string;
@@ -176,7 +181,7 @@ export interface Modules {
   fuzz: { on: boolean; amount: number; bite: number; low: number; body: number; levelDb: number };
   crush: { on: boolean; bits: number; rate: number };
   /** A bank of three vowel peaks after the filter (14 Sep 2026), before flange. */
-  formant: { on: boolean; vowelA: string; vowelB: string; morph: number; amount: number; res: number };
+  formant: { on: boolean; vowelA: unknown; vowelB: unknown; morph: number; amount: number; res: number };
   flange: { on: boolean; amount: number; rateHz: number };
   phaser: { on: boolean; amount: number; rateHz: number };
 }
@@ -198,7 +203,7 @@ export interface InternalPatch {
   drive: number;
   ampEnv: EnvSpec;
   filterEnv: EnvSpec;
-  lfos: [LfoSpec, LfoSpec]; // always exactly 2, see file header note
+  lfos: LfoSpec[]; // always exactly LFO_COUNT (3), see file header note
   glideMs: number;
   mono: boolean;
   velToAmp: number;
@@ -229,6 +234,11 @@ export interface InternalPatch {
   slots: Slot[];
   values: Record<string, number | boolean | string>;
   schema: number;
+  /** Everything in the caller's patch that this port does not model field by field (the second
+   *  filter, the pitch envelope, tuning, granular, the newer effect modules, sournd slots ...).
+   *  It is carried through untouched and written back, so reading a sound from the app and
+   *  handing it back never loses a part of it. The newer registry parameters read and write here. */
+  extra: Record<string, unknown>;
 }
 
 export function defaultModules(): Modules {
@@ -244,13 +254,13 @@ export function defaultModules(): Modules {
 }
 
 function defaultOsc(): OscSpec {
-  return { wave: 0, octave: 0, detuneCents: 0, pw: 0.5, level: 1.0, unison: 1, unisonDetuneCents: 10.0, ratio: 1.0, fmFrom: 0, fmIndex: 0, fmEnv: 0, feedback: 0, harmonics: [] };
+  return { wave: 0, octave: 0, detuneCents: 0, pw: 0.5, level: 1.0, unison: 1, unisonDetuneCents: 10.0, ratio: 1.0, fmFrom: 0, fmIndex: 0, fmEnv: 0, feedback: 0, harmonics: [], sync: false, ring: false, invert: false, morph: 0, morphTo: 1, harmonicPhases: null };
 }
 function defaultLfo(): LfoSpec {
   // struct LfoSpec{} compiled defaults -- dest 0 ("pitch"), NOT the parse-time
   // default of 1 ("cutoff") used when an lfo object is present but its own
   // "dest" key is missing.
-  return { shape: 0, rateHz: 5.0, dest: 0, amount: 0.0, delayMs: 0.0, sync: 0 };
+  return { shape: 0, rateHz: 5.0, dest: 0, amount: 0.0, delayMs: 0.0, sync: 0, keytrack: false };
 }
 export function defaultPatch(): InternalPatch {
   return {
@@ -270,7 +280,7 @@ export function defaultPatch(): InternalPatch {
     drive: 0.0,
     ampEnv: { aMs: 5, dMs: 200, s: 0.8, rMs: 300 },
     filterEnv: { aMs: 2, dMs: 300, s: 0.3, rMs: 300 },
-    lfos: [defaultLfo(), defaultLfo()],
+    lfos: Array.from({ length: LFO_COUNT }, defaultLfo),
     glideMs: 0.0,
     mono: false,
     velToAmp: 0.5,
@@ -301,6 +311,7 @@ export function defaultPatch(): InternalPatch {
     slots: [],
     values: {},
     schema: SCHEMA_VERSION,
+    extra: {},
   };
 }
 
@@ -313,6 +324,7 @@ export function defaultPatch(): InternalPatch {
 export function parsePatch(input: unknown): InternalPatch {
   const v = isObject(input) ? input : {};
   const p = defaultPatch();
+  p.extra = structuredClone(v) as Record<string, unknown>;
 
   p.name = str(v.name, 'Untitled');
   p.family = str(v.family, 'lead');
@@ -337,6 +349,12 @@ export function parsePatch(input: unknown): InternalPatch {
         harmonics: Array.isArray(s.harmonics)
           ? (s.harmonics as unknown[]).slice(0, 16).map((h) => clamp(num(h, 0), 0, 1))
           : [],
+        sync: toBool(s.sync, false),
+        ring: toBool(s.ring, false),
+        invert: toBool(s.invert, false),
+        morph: clamp(num(s.morph, 0), 0, 1),
+        morphTo: clamp(idx(WAVE_NAMES.slice(0, 5), str(s.morph_to, 'square'), 1), 0, 4),
+        harmonicPhases: Array.isArray(s.harmonic_phases) ? (s.harmonic_phases as unknown[]).slice(0, 16).map((h) => num(h, 0)) : null,
       };
       if (p.oscs[i].wave === 5 && p.oscs[i].harmonics.length === 0) p.oscs[i].harmonics = [1];
       // slots beyond numOscs (if any survive from defaultPatch) keep struct defaults,
@@ -374,7 +392,7 @@ export function parsePatch(input: unknown): InternalPatch {
   p.filterEnv = parseEnv(v.filter_env, p.filterEnv);
 
   if (Array.isArray(v.lfos)) {
-    const n = Math.min(2, v.lfos.length);
+    const n = Math.min(LFO_COUNT, v.lfos.length);
     for (let i = 0; i < n; i++) {
       const s = isObject(v.lfos[i]) ? v.lfos[i] : {};
       p.lfos[i] = {
@@ -384,6 +402,7 @@ export function parsePatch(input: unknown): InternalPatch {
         amount: num(s.amount, 0.0),
         delayMs: num(s.delay_ms, 0.0),
         sync: lfoSyncIdx(str(s.sync, '')),
+        keytrack: toBool(s.keytrack, false),
       };
     }
   }
@@ -450,8 +469,8 @@ export function parsePatch(input: unknown): InternalPatch {
       const fo = m.formant;
       d.formant = {
         on: toBool(fo.on, false),
-        vowelA: str(fo.vowel_a, 'a'),
-        vowelB: str(fo.vowel_b, 'o'),
+        vowelA: fo.vowel_a ?? 'a', // a vowel word, or { f1, f2, f3 } for a custom one: carried as it is
+        vowelB: fo.vowel_b ?? 'o',
         morph: clamp(num(fo.morph, 0.0), 0, 1),
         amount: clamp(num(fo.amount, 1.0), 0, 1),
         res: clamp(num(fo.res, 0.6), 0, 1),
@@ -478,7 +497,7 @@ export function parsePatch(input: unknown): InternalPatch {
       // "param" is the schema-1 spelling and still loads; "ref" plus "kind" is current
       const ref = str(s.ref, str(s.param, ''));
       if (ref.length === 0) continue; // dropped, matching fromVar
-      p.slots.push({ kind: str(s.kind, 'param'), ref, label: str(s.label, ''), locked: toBool(s.locked, false) });
+      p.slots.push({ kind: str(s.kind, 'param'), ref, label: str(s.label, ''), locked: toBool(s.locked, false), bypassed: toBool(s.bypassed, false), position: Math.round(num(s.position, -1)) });
     }
   }
 
@@ -502,7 +521,7 @@ export function parsePatch(input: unknown): InternalPatch {
       if (Array.isArray(c.maps)) {
         for (const mv of c.maps) {
           const m = isObject(mv) ? mv : {};
-          maps.push({ target: str(m.target, ''), scale: num(m.scale, 1.0) });
+          maps.push({ target: str(m.target, ''), scale: num(m.scale, 1.0), off: toBool(m.off, false), bake: num(m.bake, 0) });
         }
       }
       p.controls.push({
@@ -543,7 +562,8 @@ function isObject(v: unknown): v is Record<string, any> {
  *  schema always stamped at the current version -- exactly what
  *  Patch::fromVar(x).toVar() would produce in the plugin. */
 export function serializePatch(p: InternalPatch): Record<string, unknown> {
-  return {
+  const granular = isObject(p.extra.granular) && toBool(p.extra.granular.enabled, false);
+  const out: Record<string, unknown> = {
     name: p.name,
     family: p.family,
     oscs: p.oscs.slice(0, p.numOscs).map((o) => ({
@@ -557,7 +577,12 @@ export function serializePatch(p: InternalPatch): Record<string, unknown> {
       ...(Math.abs(o.ratio - 1) > 0.0001 ? { ratio: o.ratio } : {}),
       ...(o.fmFrom > 0 ? { fm_from: o.fmFrom, fm_index: o.fmIndex, fm_env: o.fmEnv } : {}),
       ...(o.feedback > 0.0001 ? { feedback: o.feedback } : {}),
+      ...(o.sync ? { sync: true } : {}),
+      ...(o.ring ? { ring: true } : {}),
+      ...(o.invert ? { invert: true } : {}),
+      ...(o.morph > 0.0001 ? { morph: o.morph, morph_to: WAVE_NAMES[clamp(o.morphTo, 0, 4)] } : {}),
       ...(o.wave === 5 ? { harmonics: o.harmonics } : {}),
+      ...(o.wave === 5 && o.harmonicPhases ? { harmonic_phases: o.harmonicPhases } : {}),
     })),
     sub: {
       wave: SUB_WAVE_NAMES[p.subWave] ?? SUB_WAVE_NAMES[0],
@@ -582,6 +607,7 @@ export function serializePatch(p: InternalPatch): Record<string, unknown> {
       dest: LFO_DEST_NAMES[l.dest] ?? LFO_DEST_NAMES[0],
       amount: l.amount,
       delay_ms: l.delayMs,
+      ...(l.keytrack ? { keytrack: true } : {}),
     })),
     glide_ms: p.glideMs,
     mono: p.mono,
@@ -619,6 +645,8 @@ export function serializePatch(p: InternalPatch): Record<string, unknown> {
     slots: p.slots.map((s) => {
       const o: Record<string, unknown> = { kind: s.kind, ref: s.ref, label: s.label };
       if (s.locked) o.locked = true;
+      if (s.bypassed) o.bypassed = true;
+      if (s.kind === 'fx' && s.position >= 0) o.position = s.position;
       if (s.kind === 'param') o.param = s.ref; // schema-1 readers still work
       return o;
     }),
@@ -634,12 +662,24 @@ export function serializePatch(p: InternalPatch): Record<string, unknown> {
         on: c.on,
       };
       if (c.tip) o.tip = c.tip;
-      o.maps = c.maps.map((m) => ({ target: m.target, scale: m.scale }));
+      o.maps = c.maps.map((m) => ({ target: m.target, scale: m.scale, ...(m.off ? { off: true } : {}), ...(Math.abs(m.bake) > 1.0e-6 ? { bake: m.bake } : {}) }));
       return o;
     }),
     values: { ...p.values },
-    schema: SCHEMA_VERSION, // toVar always stamps the current version -- see file header note
+    schema: granular ? GRANULAR_SCHEMA_VERSION : SCHEMA_VERSION, // toVar always stamps the current version -- see file header note
   };
+  return carryThrough(out, p.extra);
+}
+
+/** Puts back what the port does not model: every key of `extra` that `out` did not write, at any
+ *  depth of plain objects. Lists are never merged (oscs, lfos, slots, links and controls are modelled
+ *  in full above), so a slot the caller removed stays removed. */
+function carryThrough(out: Record<string, unknown>, extra: Record<string, unknown>): Record<string, unknown> {
+  for (const [k, v] of Object.entries(extra)) {
+    if (!(k in out)) out[k] = structuredClone(v);
+    else if (isObject(out[k]) && isObject(v)) carryThrough(out[k] as Record<string, unknown>, v);
+  }
+  return out;
 }
 
 /** Parse then immediately re-serialize: the canonicalisation step design_patch,

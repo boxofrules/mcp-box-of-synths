@@ -24,17 +24,26 @@ test('the canonical output of any design_patch call validates clean', () => {
   assert.deepEqual(r.errors, []);
 });
 
-test('rejects a bad family enum', () => {
-  const r = validatePatch({ family: 'orchestral' });
-  assert.equal(r.valid, false);
-  assert.ok(r.errors.some((e) => e.startsWith('family:')));
+test('accepts any family string, and rejects a non-string family', () => {
+  const ok = validatePatch({ family: 'orchestral' });
+  assert.equal(ok.valid, true);
+  assert.deepEqual(ok.errors, []);
+  const bad = validatePatch({ family: 7 });
+  assert.equal(bad.valid, false);
+  assert.ok(bad.errors.some((e) => e.startsWith('family:')));
 });
 
-test('rejects a bad osc wave and an out-of-range filter cutoff', () => {
+test('rejects a bad osc wave (error) but only warns on an out-of-range filter cutoff', () => {
   const r = validatePatch({ oscs: [{ wave: 'triangle' }], filter: { cutoff_hz: 99999 } });
   assert.equal(r.valid, false);
   assert.ok(r.errors.some((e) => e.includes('oscs[0].wave')));
-  assert.ok(r.errors.some((e) => e.includes('filter.cutoff_hz')));
+  assert.ok(!r.errors.some((e) => e.includes('filter.cutoff_hz')));
+  assert.ok(r.warnings.some((w) => w.includes('filter.cutoff_hz')));
+
+  const rangeOnly = validatePatch({ filter: { cutoff_hz: 99999 } });
+  assert.equal(rangeOnly.valid, true);
+  assert.deepEqual(rangeOnly.errors, []);
+  assert.equal(rangeOnly.warnings.length, 1);
 });
 
 test('rejects an oscs array with more than 3 entries', () => {
@@ -42,8 +51,10 @@ test('rejects an oscs array with more than 3 entries', () => {
   assert.ok(r.errors.some((e) => e.startsWith('oscs:')));
 });
 
-test('rejects more than 2 lfos', () => {
-  const r = validatePatch({ lfos: [{}, {}, {}] });
+test('accepts 3 lfos and rejects more than 3', () => {
+  assert.equal(validatePatch({ lfos: [{}, {}, {}] }).valid, true);
+  const r = validatePatch({ lfos: [{}, {}, {}, {}] });
+  assert.equal(r.valid, false);
   assert.ok(r.errors.some((e) => e.startsWith('lfos:')));
 });
 
@@ -86,14 +97,18 @@ test('accepts a well-formed analogue block (10 Sep 2026)', () => {
   assert.equal(r.valid, true);
 });
 
-test('rejects an out-of-range analogue.voice or analogue.amount', () => {
+test('warns on an out-of-range analogue.voice (JSON range 0..19) or analogue.amount, without invalidating', () => {
   const badVoice = validatePatch({ analogue: { voice: 25, amount: 50 } });
-  assert.equal(badVoice.valid, false);
-  assert.ok(badVoice.errors.some((e) => e.includes('analogue.voice')));
+  assert.equal(badVoice.valid, true);
+  assert.ok(badVoice.warnings.some((w) => w.includes('analogue.voice') && w.includes('[0, 19]')), JSON.stringify(badVoice.warnings));
+
+  // 0 is a real voice in the recipe JSON, even though the registry's UI value starts at 1
+  assert.deepEqual(validatePatch({ analogue: { voice: 0, amount: 50 } }).warnings, []);
+  assert.deepEqual(validatePatch({ analogue: { voice: 19, amount: 50 } }).warnings, []);
 
   const badAmount = validatePatch({ analogue: { voice: 0, amount: 150 } });
-  assert.equal(badAmount.valid, false);
-  assert.ok(badAmount.errors.some((e) => e.includes('analogue.amount')));
+  assert.equal(badAmount.valid, true);
+  assert.ok(badAmount.warnings.some((w) => w.includes('analogue.amount')));
 });
 
 test('rejects a non-object analogue', () => {

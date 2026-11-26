@@ -6,8 +6,14 @@
 import { findParam } from './params.js';
 import {
   CONTROL_TARGETS,
-  FAMILIES,
+  FILTER2_ROUTING_NAMES,
+  FILTER2_TYPE_NAMES,
   FILTER_TYPE_NAMES,
+  LFO_COUNT,
+  LFO_SYNC_NAMES,
+  PITCH_ENV_DEST_NAMES,
+  VOWEL_NAMES,
+  WIDTH_MODE_NAMES,
   FX_REFS,
   IR_SOURCES,
   LFO_DEST_NAMES,
@@ -21,7 +27,18 @@ import {
 
 export interface ValidationResult {
   valid: boolean;
+  /** What makes a patch invalid: a wrong shape, a wrong type, or a word that is not in a closed list. */
   errors: string[];
+  /** Numbers outside the range the app's dials show. They do not make a patch invalid: the app
+   *  itself saves such values (an imported sound, a modulated dial) and bounds them when it plays.
+   *  clamp_patch pulls them in. */
+  warnings: string[];
+}
+
+/** A macro map's target: one of the engine's own macro words, a modulation target, or any registry
+ *  parameter id (the app writes all three). */
+function isControlTarget(t: string): boolean {
+  return CONTROL_TARGETS.includes(t) || LINK_TARGETS.includes(t) || findParam(t) !== undefined;
 }
 
 function isObj(v: unknown): v is Record<string, unknown> {
@@ -30,10 +47,11 @@ function isObj(v: unknown): v is Record<string, unknown> {
 
 export function validatePatch(input: unknown): ValidationResult {
   const errors: string[] = [];
+  const warnings: string[] = [];
   const push = (msg: string) => errors.push(msg);
 
   if (!isObj(input)) {
-    return { valid: false, errors: ['patch must be a JSON object'] };
+    return { valid: false, errors: ['patch must be a JSON object'], warnings };
   }
   const v = input;
 
@@ -59,11 +77,11 @@ export function validatePatch(input: unknown): ValidationResult {
       return;
     }
     const r = findParam(registryId) ?? fallback;
-    if (val < r.min || val > r.max) push(`${path}: ${val} is outside [${r.min}, ${r.max}]`);
+    if (val < r.min || val > r.max) warnings.push(`${path}: ${val} is outside [${r.min}, ${r.max}]`);
   };
 
   checkString('name', v.name);
-  checkEnum('family', v.family, FAMILIES);
+  checkString('family', v.family); // a label: the app accepts any word ("init", "drum" ...)
 
   if (v.oscs !== undefined) {
     if (!Array.isArray(v.oscs)) push('oscs: must be an array');
@@ -87,6 +105,9 @@ export function validatePatch(input: unknown): ValidationResult {
         checkRange(`${p}.fm_index`, o.fm_index, 'osc1.fm_index', { min: 0, max: 12 });
         checkRange(`${p}.fm_env`, o.fm_env, 'osc1.fm_env', { min: 0, max: 1 });
         checkRange(`${p}.feedback`, o.feedback, 'osc1.feedback', { min: 0, max: 1 });
+        checkBool(`${p}.sync`, o.sync); checkBool(`${p}.ring`, o.ring); checkBool(`${p}.invert`, o.invert);
+        checkRange(`${p}.morph`, o.morph, 'osc1.morph', { min: 0, max: 1 });
+        checkEnum(`${p}.morph_to`, o.morph_to, WAVE_NAMES.slice(0, 5));
         if (o.harmonics !== undefined) {
           if (!Array.isArray(o.harmonics) || o.harmonics.length > 16) push(`${p}.harmonics: must be an array of up to 16 levels`);
           else o.harmonics.forEach((h, k) => { if (typeof h !== 'number' || h < 0 || h > 1) push(`${p}.harmonics[${k}]: must be 0-1`); });
@@ -114,8 +135,33 @@ export function validatePatch(input: unknown): ValidationResult {
       checkRange('filter.env_amount', v.filter.env_amount, 'filter.env_amount', { min: -1, max: 1 });
       checkRange('filter.key_track', v.filter.key_track, 'filter.key_track', { min: 0, max: 1 });
       checkRange('filter.drive', v.filter.drive, 'filter.drive', { min: 0, max: 1 });
+      checkBool('filter.on', v.filter.on);
     }
   }
+  // the second filter, the pitch envelope and tuning (schema 3): present only when they do something
+  if (v.filter2 !== undefined) {
+    if (!isObj(v.filter2)) push('filter2: must be an object');
+    else {
+      checkBool('filter2.on', v.filter2.on);
+      checkEnum('filter2.type', v.filter2.type, FILTER2_TYPE_NAMES);
+      checkRange('filter2.cutoff_hz', v.filter2.cutoff_hz, 'filter2.cutoff_hz', { min: 30, max: 18000 });
+      checkRange('filter2.res', v.filter2.res, 'filter2.res', { min: 0, max: 0.98 });
+      checkRange('filter2.key_track', v.filter2.key_track, 'filter2.key_track', { min: 0, max: 1 });
+      checkEnum('filter2.routing', v.filter2.routing, FILTER2_ROUTING_NAMES);
+    }
+  }
+  if (v.pitch_env !== undefined) {
+    if (!isObj(v.pitch_env)) push('pitch_env: must be an object');
+    else {
+      for (const k of ['a_ms', 'd_ms', 's', 'r_ms', 'amount_semis']) checkRange(`pitch_env.${k}`, v.pitch_env[k], `pitch_env.${k}`, { min: -48, max: 12000 });
+      checkEnum('pitch_env.dest', v.pitch_env.dest, PITCH_ENV_DEST_NAMES);
+    }
+  }
+  checkRange('transpose', v.transpose, 'tune.semis', { min: -24, max: 24 });
+  checkRange('tune_cents', v.tune_cents, 'tune.cents', { min: -100, max: 100 });
+  checkRange('tune_blend', v.tune_blend, 'tune.blend', { min: 0, max: 1 });
+  checkRange('bend_range', v.bend_range, 'voicing.bend_range', { min: 0, max: 24 });
+  if (v.granular !== undefined && !isObj(v.granular)) push('granular: must be an object');
 
   const checkEnv = (path: string, val: unknown, prefix: 'amp_env' | 'filter_env') => {
     if (val === undefined) return;
@@ -134,7 +180,7 @@ export function validatePatch(input: unknown): ValidationResult {
   if (v.lfos !== undefined) {
     if (!Array.isArray(v.lfos)) push('lfos: must be an array');
     else {
-      if (v.lfos.length > 2) push(`lfos: at most 2, got ${v.lfos.length}`);
+      if (v.lfos.length > LFO_COUNT) push(`lfos: at most ${LFO_COUNT}, got ${v.lfos.length}`);
       v.lfos.forEach((l, i) => {
         const p = `lfos[${i}]`;
         if (!isObj(l)) {
@@ -146,6 +192,8 @@ export function validatePatch(input: unknown): ValidationResult {
         checkEnum(`${p}.dest`, l.dest, LFO_DEST_NAMES);
         checkRange(`${p}.amount`, l.amount, 'lfo1.amount', { min: 0, max: 1 });
         checkRange(`${p}.delay_ms`, l.delay_ms, 'lfo1.delay_ms', { min: 0, max: 5000 });
+        checkEnum(`${p}.sync`, typeof l.sync === 'string' ? l.sync.toLowerCase() : l.sync, LFO_SYNC_NAMES);
+        checkBool(`${p}.keytrack`, l.keytrack);
       });
     }
   }
@@ -226,7 +274,8 @@ export function validatePatch(input: unknown): ValidationResult {
                 push(`${mp}: must be an object`);
                 return;
               }
-              checkEnum(`${mp}.target`, m.target, CONTROL_TARGETS);
+              if (typeof m.target !== 'string' || !isControlTarget(m.target)) push(`${mp}.target: ${JSON.stringify(m.target)} is not something a macro can move (see get_capabilities: control_targets, link_targets, or a parameter id)`);
+              checkBool(`${mp}.off`, m.off);
               if (m.scale !== undefined && typeof m.scale !== 'number') push(`${mp}.scale: must be a number`);
             });
           }
@@ -249,10 +298,11 @@ export function validatePatch(input: unknown): ValidationResult {
         const ref = typeof s.ref === 'string' && s.ref.length > 0 ? s.ref : s.param;
         if (typeof ref !== 'string' || ref.length === 0) push(`${p}.param: required, non-empty string (or ref)`);
         else if (kind === 'param' && !findParam(ref)) push(`${p}.param: "${ref}" is not a known parameter id (see list_params)`);
-        else if (kind === 'fx' && !FX_REFS.includes(ref as (typeof FX_REFS)[number])) push(`${p}.ref: "${ref}" is not a post processing tile (${FX_REFS.join('|')})`);
+        else if (kind === 'fx' && !FX_REFS.includes(ref) && !ref.startsWith('fx.file.')) push(`${p}.ref: "${ref}" is not a post processing tile (${FX_REFS.join('|')})`);
         else if (kind === 'macro' && Array.isArray(v.controls) && !v.controls.some((c) => isObj(c) && c.id === ref)) push(`${p}.ref: "${ref}" names no controls[].id`);
         checkString(`${p}.label`, s.label);
         if (s.locked !== undefined) checkBool(`${p}.locked`, s.locked);
+        if (s.bypassed !== undefined) checkBool(`${p}.bypassed`, s.bypassed);
       });
     }
   }
@@ -264,7 +314,7 @@ export function validatePatch(input: unknown): ValidationResult {
       if (!isObj(l)) { push(`${p}: must be an object`); return; }
       const src = l.source;
       if (typeof src !== 'string' || src.length === 0) push(`${p}.source: required`);
-      else if (!LINK_SOURCES.includes(src as (typeof LINK_SOURCES)[number]) && !src.startsWith('macro:') && !src.startsWith('row:')) push(`${p}.source: "${src}" is not a source (${LINK_SOURCES.join('|')}, macro:<id>, row:<n>)`);
+      else if (!LINK_SOURCES.includes(src) && !src.startsWith('macro:') && !src.startsWith('row:')) push(`${p}.source: "${src}" is not a source (${LINK_SOURCES.join('|')}, macro:<id>, row:<n>)`);
       checkEnum(`${p}.target`, l.target, LINK_TARGETS);
       if (l.depth !== undefined) checkRange(`${p}.depth`, l.depth, 'link.depth', { min: -1, max: 1 });
       if (l.on !== undefined) checkBool(`${p}.on`, l.on);
@@ -276,18 +326,21 @@ export function validatePatch(input: unknown): ValidationResult {
       checkRange('mix.gain_db', v.mix.gain_db, 'mix.gain_db', { min: -36, max: 12 });
       checkRange('mix.pan', v.mix.pan, 'mix.pan', { min: -1, max: 1 });
       checkRange('mix.limit_db', v.mix.limit_db, 'mix.limit_db', { min: -24, max: 0 });
+      checkRange('mix.width', v.mix.width, 'mix.width', { min: 0, max: 2 });
+      checkEnum('mix.width_mode', v.mix.width_mode, WIDTH_MODE_NAMES);
     }
   }
   if (v.analogue !== undefined) {
     if (!isObj(v.analogue)) push('analogue: must be an object');
     else {
-      checkRange('analogue.voice', v.analogue.voice, 'analogue.voice', { min: 0, max: 19 });
+      // Not the registry id: 'analogue.voice' there is the 1..20 UI value; the recipe JSON field is 0..19.
+      checkRange('analogue.voice', v.analogue.voice, 'analogue.voice#recipe', { min: 0, max: 19 });
       checkRange('analogue.amount', v.analogue.amount, 'analogue.amount', { min: 0, max: 100 });
     }
   }
   if (v.post !== undefined) {
     if (!isObj(v.post)) push('post: must be an object');
-    else if (v.post.on !== undefined) checkBool('post.on', v.post.on);
+    else { if (v.post.on !== undefined) checkBool('post.on', v.post.on); checkRange('post.blend', v.post.blend, 'fx.blend', { min: 0, max: 1 }); }
   }
   if (v.modules !== undefined) {
     if (!isObj(v.modules)) push('modules: must be an object');
@@ -309,6 +362,11 @@ export function validatePatch(input: unknown): ValidationResult {
         checkRange('modules.br108.drive', b.drive, 'fx.br108.drive', { min: 0, max: 100 });
       });
       block('octave', (b) => { checkRange('modules.octave.dir', b.dir, 'modules.octave.dir', { min: 0, max: 1 }); checkRange('modules.octave.mix', b.mix, 'modules.octave.mix', { min: 0, max: 1 }); });
+      block('formant', (b) => { for (const k of ['morph', 'amount', 'res', 'shift']) checkRange(`modules.formant.${k}`, b[k], `fx.formant.${k}`, { min: -12, max: 12 }); for (const k of ['vowel_a', 'vowel_b']) if (b[k] !== undefined && !isObj(b[k])) checkEnum(`modules.formant.${k}`, typeof b[k] === 'string' ? (b[k] as string).toLowerCase() : b[k], VOWEL_NAMES); });
+      block('comp', (b) => { for (const k of ['amount', 'attack_ms', 'release_ms']) checkRange(`modules.comp.${k}`, b[k], `fx.comp.${k}`, { min: 0, max: 2000 }); });
+      block('reverb', (b) => { for (const k of ['mix', 'size', 'damp']) checkRange(`modules.reverb.${k}`, b[k], `fx.reverb.${k}`, { min: 0, max: 1 }); });
+      block('ott', (b) => { for (const k of ['depth', 'time']) checkRange(`modules.ott.${k}`, b[k], `fx.ott.${k}`, { min: 0, max: 1 }); });
+      block('fold', (b) => { for (const k of ['amount', 'shape']) checkRange(`modules.fold.${k}`, b[k], `fx.fold.${k}`, { min: 0, max: 1 }); });
       block('fuzz', (b) => {
         checkRange('modules.fuzz.amount', b.amount, 'fx.fuzz.amount', { min: 0, max: 3 });
         checkRange('modules.fuzz.bite', b.bite, 'fx.fuzz.bite', { min: -1, max: 1 });
@@ -322,8 +380,9 @@ export function validatePatch(input: unknown): ValidationResult {
     }
   }
 
-  if (v.values !== undefined && !isObj(v.values)) push('values: must be an object');
+  // an object of control id -> value; a designer that set none may send null or an empty list
+  if (v.values !== undefined && v.values !== null && !isObj(v.values) && !(Array.isArray(v.values) && v.values.length === 0)) push('values: must be an object');
   if (v.schema !== undefined && typeof v.schema !== 'number') push('schema: must be a number');
 
-  return { valid: errors.length === 0, errors };
+  return { valid: errors.length === 0, errors, warnings };
 }

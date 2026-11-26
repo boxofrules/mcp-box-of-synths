@@ -7,8 +7,8 @@ import { allParams, findParam, resolveValue } from '../lib/params.js';
 import { validatePatch } from '../lib/validate.js';
 import { buildPatchSchema } from '../lib/schema.js';
 
-test('every registry id has an accessor, and there are 112 of them', () => {
-  assert.equal(allParams().length, 112);
+test('every registry id has an accessor, and there are 188 of them', () => {
+  assert.equal(allParams().length, 188);
 });
 
 test('modules, post, mix, links, locked slots and tips round-trip through canonicalize', () => {
@@ -88,8 +88,9 @@ test('validate_patch knows the new blocks', () => {
   assert.equal(validatePatch({ modules: { crush: { on: true, bits: 6 } }, post: { on: true }, mix: { gain_db: -3 } }).valid, true);
   const bad = validatePatch({ modules: { crush: { bits: 99 } }, mix: { limit_db: 3 }, links: [{ source: 'nope', target: 'amp' }], slots: [{ kind: 'fx', ref: 'fx.nothing' }] });
   assert.equal(bad.valid, false);
-  assert.ok(bad.errors.some((e) => e.includes('modules.crush.bits')));
-  assert.ok(bad.errors.some((e) => e.includes('mix.limit_db')));
+  // out-of-range numbers are warnings now; they do not make a patch invalid
+  assert.ok(bad.warnings.some((e) => e.includes('modules.crush.bits')));
+  assert.ok(bad.warnings.some((e) => e.includes('mix.limit_db')));
   assert.ok(bad.errors.some((e) => e.includes('links[0].source')));
   assert.ok(bad.errors.some((e) => e.includes('slots[0].ref')));
   assert.equal(validatePatch({ links: [{ source: 'macro:bright', target: 'filter.cutoff', depth: 0.5 }] }).valid, true);

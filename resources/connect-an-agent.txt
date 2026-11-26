@@ -1,0 +1,20 @@
+Box Of Synths: connect an agent (MCP)
+
+This folder holds the Box Of Synths MCP server. It lets an AI agent on this computer
+(Claude Desktop, Claude Code, or any other MCP client) read the synth's controls and
+database, design sounds, and send them to Box Of Synths while it is open.
+
+It is one program with nothing else to install. It runs only when your agent starts it,
+makes no sound and uses no AI of its own.
+
+To see the exact lines for this computer, run the program in this folder with --config:
+
+    box-of-synths-mcp --config
+
+It prints the entry to add to Claude Desktop's settings and the one command for Claude Code.
+
+In Box Of Synths, Settings has the agent options: how many changes a minute an agent may
+make, and whether it may spend your tokens.
+
+Manual: https://docs.boxofsynths.com
+Help:   https://boxofsynths.com/contact

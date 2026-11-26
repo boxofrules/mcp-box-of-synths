@@ -11,8 +11,10 @@ import { fileURLToPath } from 'node:url';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { buildServer } from './lib/mcpServer.js';
 import { serverVersion } from './lib/capabilities.js';
+import { STANDALONE } from './lib/paths.js';
 
-const SELF = fileURLToPath(import.meta.url);
+// The self-contained program is its own command: no Node, no script path.
+const SELF = STANDALONE ? process.execPath : fileURLToPath(import.meta.url);
 const argv = process.argv.slice(2);
 
 if (argv.includes('--version') || argv.includes('-v')) {
@@ -24,7 +26,8 @@ if (argv.includes('--version') || argv.includes('-v')) {
 // needs the absolute path to this file. Printing it here means there is exactly one place
 // that knows the shape, and it is the file being pointed at.
 if (argv.includes('--config') || argv.includes('--print-config')) {
-  const entry = { command: process.execPath, args: [SELF] };
+  const entry = STANDALONE ? { command: SELF, args: [] as string[] } : { command: process.execPath, args: [SELF] };
+  const line = STANDALONE ? `"${SELF}"` : `${process.execPath} ${SELF}`;
   console.log(
     [
       'Claude Desktop -- add to the mcpServers object in claude_desktop_config.json:',
@@ -33,12 +36,15 @@ if (argv.includes('--config') || argv.includes('--print-config')) {
       '',
       'Claude Code -- run:',
       '',
-      `  claude mcp add box-of-synths -- ${process.execPath} ${SELF}`,
+      `  claude mcp add box-of-synths -- ${line}`,
       '',
-      'Note: "command" above is the Node binary running right now. On a machine where Node is',
-      'managed by a version switcher (fnm, nvm, volta) that path moves when the version does.',
-      'An installer should substitute the runtime it ships, or plain "node" if it relies on PATH.',
-      '',
+      ...(STANDALONE
+        ? []
+        : [
+            'Note: "command" above is the Node binary running right now. On a machine where Node is',
+            'managed by a version switcher (fnm, nvm, volta) that path moves when the version does.',
+            '',
+          ]),
     ].join('\n'),
   );
   process.exit(0);
@@ -62,7 +68,10 @@ if (argv.includes('--help') || argv.includes('-h')) {
   process.exit(0);
 }
 
+// No top-level await: the self-contained program is bundled as CommonJS, which has none.
 const server = buildServer();
 const transport = new StdioServerTransport();
-await server.connect(transport);
-console.error('box-of-synths-mcp: stdio transport up');
+server.connect(transport).then(
+  () => console.error('box-of-synths-mcp: stdio transport up'),
+  (err: unknown) => { console.error('box-of-synths-mcp: could not start:', err); process.exit(1); },
+);

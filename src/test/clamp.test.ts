@@ -18,9 +18,12 @@ test('an out-of-range number is clamped, and the change is reported with both va
   assert.equal(r.changed, true);
 });
 
-test('an unrecognised field is dropped, and said to be dropped', () => {
-  const r = clampPatch({ family: 'pad', not_a_real_field: 'hello' });
-  assert.ok(r.changes.some((c) => c.path === 'not_a_real_field' && c.action === 'dropped'));
+test('an unrecognised field is carried through, and NOT reported as dropped', () => {
+  const r = clampPatch({ family: 'pad', not_a_real_field: 'hello', nested_junk: { a: [1, 2] } });
+  assert.equal((r.patch as any).not_a_real_field, 'hello');
+  assert.deepEqual((r.patch as any).nested_junk, { a: [1, 2] });
+  assert.ok(!r.changes.some((c) => c.action === 'dropped'), JSON.stringify(r.changes));
+  assert.deepEqual(r.changes, []);
 });
 
 test('a patch that is already canonical reports no changes at all', () => {
@@ -42,10 +45,13 @@ test('oscillators past the limit of 3 are dropped, and each is named', () => {
   assert.ok(r.changes.some((c) => c.path === 'oscs[3]' && c.action === 'dropped'), JSON.stringify(r.changes));
 });
 
-test('a third LFO is dropped the same way', () => {
+test('a third LFO is kept (schema 3 has three), and a fourth is dropped and named', () => {
   const three = [1, 2, 3].map(() => ({ shape: 'tri', rate_hz: 1 }));
   const r = clampPatch({ lfos: three });
-  assert.ok(r.changes.some((c) => c.path === 'lfos[2]' && c.action === 'dropped'), JSON.stringify(r.changes));
+  assert.equal((r.patch as any).lfos.length, 3);
+  assert.ok(!r.changes.some((c) => c.path === 'lfos[2]'), JSON.stringify(r.changes));
+  const four = clampPatch({ lfos: [...three, { shape: 'tri' }] });
+  assert.ok(four.changes.some((c) => c.path === 'lfos[3]' && c.action === 'dropped'), JSON.stringify(four.changes));
 });
 
 test('every out-of-range number is pulled into range, and each move is reported', () => {
@@ -69,11 +75,28 @@ test('every out-of-range number is pulled into range, and each move is reported'
   assert.equal(validatePatch(r.patch).valid, true, JSON.stringify(validatePatch(r.patch).errors));
 });
 
-test('a bad enum is NOT guessed at: it survives, and is reported as a remaining error', () => {
-  const r = clampPatch({ family: 'not-a-family' });
-  assert.equal((r.patch as any).family, 'not-a-family', 'clamp must not invent a family the caller never asked for');
+test('a word outside a closed list is NOT guessed at: it survives, and is reported as a remaining error', () => {
+  const r = clampPatch({ links: [{ source: 'not-a-source', target: 'amp' }] });
+  assert.equal((r.patch as any).links[0].source, 'not-a-source', 'clamp must not invent a source the caller never asked for');
   assert.ok(r.remaining_errors && r.remaining_errors.length > 0);
-  assert.match(r.remaining_errors!.join(' '), /family/);
+  assert.match(r.remaining_errors!.join(' '), /links\[0\]\.source/);
+});
+
+test('any family word is accepted: it survives and is not a remaining error', () => {
+  const r = clampPatch({ family: 'not-a-family' });
+  assert.equal((r.patch as any).family, 'not-a-family');
+  assert.equal(r.remaining_errors, undefined);
+});
+
+test('remaining_warnings carries the validator warnings; absent when there are none', () => {
+  const clean = clampPatch({ filter: { cutoff_hz: 40000 } });
+  assert.equal(clean.remaining_warnings, undefined, JSON.stringify(clean.remaining_warnings));
+  // every range problem the validator can see is one parse or the registry pass already fixed, so
+  // warnings are normally absent; a broken type is an error and does not leak into warnings
+  const broken = clampPatch({ transpose: Number.POSITIVE_INFINITY });
+  assert.ok(broken.remaining_errors?.some((e) => e.startsWith('transpose:')), JSON.stringify(broken.remaining_errors));
+  assert.equal(broken.remaining_warnings, undefined);
+  assert.equal(validatePatch(clean.patch).warnings.length, 0);
 });
 
 test('remaining_errors is absent when the clamped result validates clean', () => {
@@ -90,8 +113,9 @@ test('a non-object input returns the default patch and says so instead of a gian
 });
 
 test('the change list is capped rather than returned unbounded', () => {
-  const wide: Record<string, unknown> = {};
-  for (let i = 0; i < 500; i++) wide[`junk_${i}`] = i;
+  // unknown keys are carried through now, so the overflow has to come from a modelled list:
+  // 500 partials against the 16 an additive oscillator keeps
+  const wide = { oscs: [{ wave: 'harmonic', harmonics: Array.from({ length: 500 }, () => 2) }] };
   const r = clampPatch(wide);
   assert.equal(r.truncated, true);
   assert.ok(r.changes.length <= 200, `got ${r.changes.length}`);

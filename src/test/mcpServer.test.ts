@@ -71,23 +71,23 @@ test('every tool can be called with minimal valid arguments and returns well-for
   const { client, server } = await connected();
   try {
     const caps = firstText(await client.callTool({ name: 'get_capabilities', arguments: {} })) as any;
-    assert.equal(caps.contract.schema, 2);
-    assert.equal(caps.params.count, 112);
+    assert.equal(caps.contract.schema, 3);
+    assert.equal(caps.params.count, 188);
     assert.equal(caps.features.render.available, false, 'BOSYN_BINARY is pointed at nothing for this suite');
     assert.ok(caps.vocabulary.families.includes('pad'));
     assert.ok(caps.workflow.length > 0);
 
     const contract = firstText(
-      await client.callTool({ name: 'contract_version', arguments: { client: 3 } }),
+      await client.callTool({ name: 'contract_version', arguments: { client: 5 } }),
     ) as any;
     assert.equal(contract.compatible, false);
     assert.equal(contract.action, 'upgrade_server');
 
     const list_params = firstText(await client.callTool({ name: 'list_params', arguments: {} })) as any;
-    assert.equal(list_params.count, 112);
+    assert.equal(list_params.count, 188);
 
     const schema = firstText(await client.callTool({ name: 'get_schema', arguments: {} })) as any;
-    assert.equal(schema.properties.schema.const, 2);
+    assert.deepEqual(schema.properties.schema.enum, [3, 4]);
 
     const search = firstText(
       await client.callTool({ name: 'search_knowledge', arguments: { query: 'acid 303' } }),
@@ -103,7 +103,7 @@ test('every tool can be called with minimal valid arguments and returns well-for
     const designed = firstText(
       await client.callTool({ name: 'design_patch', arguments: { request: 'warm analog pad' } }),
     ) as any;
-    assert.equal(designed.patch.schema, 2);
+    assert.equal(designed.patch.schema, 3);
     assert.equal(designed.patch.family, 'pad');
     const patch = designed.patch;
 
@@ -127,7 +127,8 @@ test('every tool can be called with minimal valid arguments and returns well-for
     assert.equal(cutoffChange.action, 'clamped');
     assert.equal(cutoffChange.from, 40000);
     assert.ok(cutoffChange.to <= 18000);
-    assert.ok(clamped.changes.some((c: any) => c.path === 'bogus_field' && c.action === 'dropped'));
+    assert.ok(!clamped.changes.some((c: any) => c.path === 'bogus_field'), 'a carried-through key is not reported');
+    assert.equal(clamped.patch.bogus_field, 1);
 
     const afterSet = firstText(
       await client.callTool({ name: 'set_param', arguments: { patch, id: 'filter.cutoff_hz', value: 500 } }),

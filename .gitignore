@@ -3,3 +3,5 @@ dist/
 .env
 data/*
 !data/params.generated.json
+!data/contract.generated.json
+out/

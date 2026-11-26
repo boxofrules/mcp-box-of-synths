@@ -6,7 +6,11 @@
 // from each ParamDef's get/set lambdas in SynthParams.h.
 import { readFileSync } from 'node:fs';
 import { PARAMS_JSON_PATH } from './paths.js';
-import { clamp, type InternalPatch, type EnvSpec } from './recipe.js';
+import {
+  clamp, type InternalPatch, type EnvSpec,
+  FILTER2_ROUTING_NAMES, FILTER2_TYPE_NAMES, LFO_DEST_NAMES, LFO_SHAPE_NAMES, LFO_SYNC_NAMES,
+  PITCH_ENV_DEST_NAMES, VOWEL_NAMES, WAVE_NAMES, WIDTH_MODE_NAMES,
+} from './recipe.js';
 
 export type ParamKind = 'float' | 'int' | 'choice' | 'bool';
 
@@ -48,8 +52,8 @@ function oscAccessors(n: 1 | 2 | 3): Record<string, Omit<ParamDef, keyof ParamMe
   return {
     [`osc${n}.wave`]: {
       get: (p) => p.oscs[i].wave,
-      set: (p, v) => (p.oscs[i].wave = clamp(Math.round(v), 0, 5)),
-      rawValues: ['saw', 'square', 'pulse', 'tri', 'sine', 'harmonic'],
+      set: (p, v) => (p.oscs[i].wave = clamp(Math.round(v), 0, WAVE_NAMES.length - 1)),
+      rawValues: WAVE_NAMES,
     },
     [`osc${n}.octave`]: { get: (p) => p.oscs[i].octave, set: (p, v) => (p.oscs[i].octave = clamp(Math.round(v), -3, 3)) },
     [`osc${n}.detune_cents`]: { get: (p) => p.oscs[i].detuneCents, set: (p, v) => (p.oscs[i].detuneCents = v) },
@@ -69,25 +73,45 @@ function oscAccessors(n: 1 | 2 | 3): Record<string, Omit<ParamDef, keyof ParamMe
     [`osc${n}.fm_index`]: { get: (p) => p.oscs[i].fmIndex, set: (p, v) => (p.oscs[i].fmIndex = clamp(v, 0, 12)) },
     [`osc${n}.fm_env`]: { get: (p) => p.oscs[i].fmEnv, set: (p, v) => (p.oscs[i].fmEnv = clamp(v, 0, 1)) },
     [`osc${n}.feedback`]: { get: (p) => p.oscs[i].feedback, set: (p, v) => (p.oscs[i].feedback = clamp(v, 0, 1)) },
+    // 15 Sep 2026 on. Sync and ring take the oscillator before, so oscillator one has neither.
+    ...(n > 1
+      ? {
+          [`osc${n}.sync`]: { get: (p: InternalPatch) => (p.oscs[i].sync ? 1 : 0), set: (p: InternalPatch, v: number) => (p.oscs[i].sync = v > 0.5) },
+          [`osc${n}.ring`]: { get: (p: InternalPatch) => (p.oscs[i].ring ? 1 : 0), set: (p: InternalPatch, v: number) => (p.oscs[i].ring = v > 0.5) },
+        }
+      : {}),
+    [`osc${n}.invert`]: { get: (p) => (p.oscs[i].invert ? 1 : 0), set: (p, v) => (p.oscs[i].invert = v > 0.5) },
+    [`osc${n}.morph`]: { get: (p) => p.oscs[i].morph, set: (p, v) => (p.oscs[i].morph = clamp(v, 0, 1)) },
+    [`osc${n}.morph_to`]: {
+      get: (p) => p.oscs[i].morphTo,
+      set: (p, v) => (p.oscs[i].morphTo = clamp(Math.round(v), 0, 4)),
+      rawValues: WAVE_NAMES.slice(0, 5),
+    },
   };
 }
 
-function lfoAccessors(n: 1 | 2): Record<string, Omit<ParamDef, keyof ParamMeta>> {
+function lfoAccessors(n: 1 | 2 | 3): Record<string, Omit<ParamDef, keyof ParamMeta>> {
   const i = n - 1;
   return {
     [`lfo${n}.shape`]: {
       get: (p) => p.lfos[i].shape,
-      set: (p, v) => (p.lfos[i].shape = clamp(Math.round(v), 0, 4)),
-      rawValues: ['tri', 'sine', 'square', 'saw', 'sh'],
+      set: (p, v) => (p.lfos[i].shape = clamp(Math.round(v), 0, LFO_SHAPE_NAMES.length - 1)),
+      rawValues: LFO_SHAPE_NAMES,
     },
     [`lfo${n}.rate_hz`]: { get: (p) => p.lfos[i].rateHz, set: (p, v) => (p.lfos[i].rateHz = clamp(v, 0.02, 40)) },
     [`lfo${n}.dest`]: {
       get: (p) => p.lfos[i].dest,
-      set: (p, v) => (p.lfos[i].dest = clamp(Math.round(v), 0, 3)),
-      rawValues: ['pitch', 'cutoff', 'amp', 'pw'],
+      set: (p, v) => (p.lfos[i].dest = clamp(Math.round(v), 0, LFO_DEST_NAMES.length - 1)),
+      rawValues: LFO_DEST_NAMES,
     },
     [`lfo${n}.amount`]: { get: (p) => p.lfos[i].amount, set: (p, v) => (p.lfos[i].amount = clamp(v, 0, 1)) },
     [`lfo${n}.delay_ms`]: { get: (p) => p.lfos[i].delayMs, set: (p, v) => (p.lfos[i].delayMs = Math.max(0, v)) },
+    [`lfo${n}.sync`]: {
+      get: (p) => p.lfos[i].sync,
+      set: (p, v) => (p.lfos[i].sync = clamp(Math.round(v), 0, LFO_SYNC_NAMES.length - 1)),
+      rawValues: LFO_SYNC_NAMES,
+    },
+    [`lfo${n}.keytrack`]: { get: (p) => (p.lfos[i].keytrack ? 1 : 0), set: (p, v) => (p.lfos[i].keytrack = v > 0.5) },
   };
 }
 
@@ -153,7 +177,8 @@ const TOP_LEVEL: Record<string, Omit<ParamDef, keyof ParamMeta>> = {
   'mix.pan': { get: (p) => p.outPan, set: (p, v) => (p.outPan = clamp(v, -1, 1)) },
   'mix.limit_db': { get: (p) => p.limitDb, set: (p, v) => (p.limitDb = clamp(v, -24, 0)) },
 
-  'analogue.voice': { get: (p) => p.analogueVoice, set: (p, v) => (p.analogueVoice = clamp(Math.round(v), 0, 19)) },
+  // the registry counts voices 1..20; the recipe stores 0..19 (the same shift as fx.br108.channel)
+  'analogue.voice': { get: (p) => p.analogueVoice + 1, set: (p, v) => (p.analogueVoice = clamp(Math.round(v) - 1, 0, 19)) },
   'analogue.amount': { get: (p) => p.analogueAmount, set: (p, v) => (p.analogueAmount = clamp(Math.round(v), 0, 100)) },
 
   'fx.br108.on': { get: (p) => (p.modules.br108.on ? 1 : 0), set: (p, v) => (p.modules.br108.on = v > 0.5) },
@@ -195,6 +220,120 @@ const TOP_LEVEL: Record<string, Omit<ParamDef, keyof ParamMeta>> = {
   'fx.phaser.rate_hz': { get: (p) => p.modules.phaser.rateHz, set: (p, v) => (p.modules.phaser.rateHz = clamp(v, 0.05, 5)) },
 };
 
+// ---------------------------------------------------------------- the newer parameters
+//
+// Everything the app added after schema 2 that recipe.ts does not model field by field lives in the
+// patch's `extra` tree (see InternalPatch.extra) under the same keys the app's toVar writes. These
+// accessors read and write there by path. Where the app leaves a key out at its default, a read
+// falls back to the registry's default, and a write always stores the value (the app reads either).
+
+type Behaviour = Omit<ParamDef, keyof ParamMeta>;
+function at(p: InternalPatch, path: readonly string[], create: boolean): Record<string, unknown> | undefined {
+  let o: Record<string, unknown> = p.extra;
+  for (const k of path) {
+    const next = o[k];
+    if (typeof next === 'object' && next !== null && !Array.isArray(next)) o = next as Record<string, unknown>;
+    else if (create) o = o[k] = {};
+    else return undefined;
+  }
+  return o;
+}
+const numAt = (path: string, def: number, lo = -Infinity, hi = Infinity): Behaviour => {
+  const keys = path.split('.'); const leaf = keys.pop() as string;
+  return {
+    get: (p) => { const v = at(p, keys, false)?.[leaf]; return typeof v === 'number' && Number.isFinite(v) ? v : def; },
+    set: (p, v) => { (at(p, keys, true) as Record<string, unknown>)[leaf] = clamp(v, lo, hi); },
+  };
+};
+const boolAt = (path: string, def: boolean): Behaviour => {
+  const keys = path.split('.'); const leaf = keys.pop() as string;
+  return {
+    get: (p) => { const v = at(p, keys, false)?.[leaf]; return (typeof v === 'boolean' ? v : def) ? 1 : 0; },
+    set: (p, v) => { (at(p, keys, true) as Record<string, unknown>)[leaf] = v > 0.5; },
+  };
+};
+/** A choice the recipe stores as a word. `names[i]` is the word for index i. */
+const wordAt = (path: string, names: readonly string[], def: number): Behaviour => {
+  const keys = path.split('.'); const leaf = keys.pop() as string;
+  return {
+    get: (p) => { const v = at(p, keys, false)?.[leaf]; const i = typeof v === 'string' ? names.indexOf(v.toLowerCase()) : -1; return i === -1 ? def : i; },
+    set: (p, v) => { (at(p, keys, true) as Record<string, unknown>)[leaf] = names[clamp(Math.round(v), 0, names.length - 1)]; },
+    rawValues: names,
+  };
+};
+
+const NEWER: Record<string, Behaviour> = {
+  'filter.on': boolAt('filter.on', true),
+  'filter2.on': boolAt('filter2.on', false),
+  'filter2.type': wordAt('filter2.type', FILTER2_TYPE_NAMES, 0),
+  'filter2.cutoff_hz': numAt('filter2.cutoff_hz', 200, 30, 18000),
+  'filter2.res': numAt('filter2.res', 0.1, 0, 0.98),
+  'filter2.key_track': numAt('filter2.key_track', 0, 0, 1),
+  'filter2.routing': wordAt('filter2.routing', FILTER2_ROUTING_NAMES, 0),
+
+  'pitch_env.a_ms': numAt('pitch_env.a_ms', 0, 0, 8000),
+  'pitch_env.d_ms': numAt('pitch_env.d_ms', 150, 5, 12000),
+  'pitch_env.s': numAt('pitch_env.s', 0, 0, 1),
+  'pitch_env.r_ms': numAt('pitch_env.r_ms', 150, 5, 12000),
+  'pitch_env.amount_semis': numAt('pitch_env.amount_semis', 0, -48, 48),
+  'pitch_env.dest': wordAt('pitch_env.dest', PITCH_ENV_DEST_NAMES, 0),
+
+  // the registry's names and the recipe's keys differ here: tune.semis is "transpose" and so on
+  'tune.semis': numAt('transpose', 0, -24, 24),
+  'tune.cents': numAt('tune_cents', 0, -100, 100),
+  'tune.blend': numAt('tune_blend', 1, 0, 1),
+  'voicing.bend_range': numAt('bend_range', 2, 0, 24),
+
+  'fx.delay.sync': wordAt('fx.delay.sync', LFO_SYNC_NAMES, 0),
+  'fx.blend': numAt('post.blend', 1, 0, 1),
+  'mix.width': numAt('mix.width', 1, 0, 2),
+  'mix.width_mode': wordAt('mix.width_mode', WIDTH_MODE_NAMES, 0),
+
+  'fx.formant.on': { get: (p) => (p.modules.formant.on ? 1 : 0), set: (p, v) => (p.modules.formant.on = v > 0.5) },
+  'fx.formant.vowel_a': {
+    get: (p) => Math.max(0, VOWEL_NAMES.indexOf(String(p.modules.formant.vowelA).toLowerCase())),
+    set: (p, v) => (p.modules.formant.vowelA = VOWEL_NAMES[clamp(Math.round(v), 0, VOWEL_NAMES.length - 1)]),
+    rawValues: VOWEL_NAMES,
+  },
+  'fx.formant.vowel_b': {
+    get: (p) => { const i = VOWEL_NAMES.indexOf(String(p.modules.formant.vowelB).toLowerCase()); return i === -1 ? 3 : i; },
+    set: (p, v) => (p.modules.formant.vowelB = VOWEL_NAMES[clamp(Math.round(v), 0, VOWEL_NAMES.length - 1)]),
+    rawValues: VOWEL_NAMES,
+  },
+  'fx.formant.morph': { get: (p) => p.modules.formant.morph, set: (p, v) => (p.modules.formant.morph = clamp(v, 0, 1)) },
+  'fx.formant.amount': { get: (p) => p.modules.formant.amount, set: (p, v) => (p.modules.formant.amount = clamp(v, 0, 1)) },
+  'fx.formant.res': { get: (p) => p.modules.formant.res, set: (p, v) => (p.modules.formant.res = clamp(v, 0, 1)) },
+  'fx.formant.shift': numAt('modules.formant.shift', 0, -12, 12),
+
+  'fx.comp.on': boolAt('modules.comp.on', false),
+  'fx.comp.amount': numAt('modules.comp.amount', 0.3, 0, 1),
+  'fx.comp.attack_ms': numAt('modules.comp.attack_ms', 5, 0.1, 200),
+  'fx.comp.release_ms': numAt('modules.comp.release_ms', 120, 5, 2000),
+  'fx.reverb.on': boolAt('modules.reverb.on', false),
+  'fx.reverb.mix': numAt('modules.reverb.mix', 0.3, 0, 1),
+  'fx.reverb.size': numAt('modules.reverb.size', 0.5, 0, 1),
+  'fx.reverb.damp': numAt('modules.reverb.damp', 0.5, 0, 1),
+  'fx.ott.on': boolAt('modules.ott.on', false),
+  'fx.ott.depth': numAt('modules.ott.depth', 0.5, 0, 1),
+  'fx.ott.time': numAt('modules.ott.time', 0.5, 0, 1),
+  'fx.fold.on': boolAt('modules.fold.on', false),
+  'fx.fold.amount': numAt('modules.fold.amount', 0.4, 0, 1),
+  'fx.fold.shape': numAt('modules.fold.shape', 0, 0, 1),
+
+  // granular: these only do anything on a sound whose "granular" block is enabled, which needs a file
+  // the app holds; setting one never switches granular on
+  'granular.root_midi': numAt('granular.root_midi', 60, 0, 127),
+  'granular.grain_ms': numAt('granular.grain_ms', 80, 10, 500),
+  'granular.density': numAt('granular.density', 20, 1, 100),
+  'granular.scan': numAt('granular.scan', 0, 0, 1),
+  'granular.spread': numAt('granular.spread', 0, 0, 1),
+  'granular.pitch_spray': numAt('granular.pitch_spray', 0, 0, 12),
+  'granular.reverse': numAt('granular.reverse', 0, 0, 1),
+  'granular.speed': numAt('granular.speed', 0, -2, 2),
+  'granular.jitter': numAt('granular.jitter', 0, 0, 1),
+  'granular.window': numAt('granular.window', 0, 0, 3),
+};
+
 function buildBehaviours(): Record<string, Omit<ParamDef, keyof ParamMeta>> {
   return {
     ...oscAccessors(1),
@@ -204,7 +343,9 @@ function buildBehaviours(): Record<string, Omit<ParamDef, keyof ParamMeta>> {
     ...envAccessors('filter_env'),
     ...lfoAccessors(1),
     ...lfoAccessors(2),
+    ...lfoAccessors(3),
     ...TOP_LEVEL,
+    ...NEWER,
   };
 }
 

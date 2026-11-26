@@ -28,9 +28,9 @@ designing. There is nothing to host and no key to issue.
 - **`contract_version`**: which recipe schema this server writes and the oldest it reads. Pass the highest schema you understand as `client` and it says plainly whether the two can interoperate, so a mismatch is caught in one call rather than as a pile of validation errors later.
 
 ### The recipe
-- **`list_params`**: every addressable parameter (112): id, label, group, kind, range, default, unit, choices.
-- **`get_schema`**: the patch recipe as a JSON Schema 2020-12 document, schema version 2: oscillators, sub, noise, filter, envelopes, LFOs, chorus and delay, the IR blend, the analogue pre-amp voice on the sum (`analogue.voice` 0-19, `analogue.amount` 0-100), the modules (pre-amp channel, octaver, fuzz, bit crusher, flange, phaser), `post`, `mix`, `links`, controls with their `tip`, and slots with `kind`, `ref` and `locked`.
-- **`validate_patch`**: strict checks against that contract, `{valid, errors[]}`. Rejects; never repairs.
+- **`list_params`**: every addressable parameter (188): id, label, group, kind, range, default, unit, choices.
+- **`get_schema`**: the patch recipe as a JSON Schema 2020-12 document, schema version 3 (4 for a granular sound): oscillators, sub, noise, filter, envelopes, LFOs, chorus and delay, the IR blend, the analogue pre-amp voice on the sum (`analogue.voice` 0-19, `analogue.amount` 0-100), the modules (pre-amp channel, octaver, fuzz, bit crusher, flange, phaser), `post`, `mix`, `links`, controls with their `tip`, and slots with `kind`, `ref` and `locked`.
+- **`validate_patch`**: checks against that contract, `{valid, errors[], warnings[]}`. A wrong shape, type or word is an error. A number outside a dial's range is a warning: the app saves such values itself and bounds them when it plays. Never repairs.
 - **`clamp_patch`**: the forgiving counterpart. Returns the canonical patch the plugin would load with every addressable parameter pulled into range, and names what it changed, so a clamped 40000 Hz cutoff is something you are told about rather than something you discover by ear. Anything clamping cannot repair -- a bad `family`, say, which it will not guess at -- comes back in `remaining_errors`.
 - **`set_param`**: one parameter on a patch, clamped to its range and kind. `fx.octave.mix` is the two-sided octaver dial.
 - **`add_slot` / `remove_slot`**: pin a registry parameter onto the row, or take it off.

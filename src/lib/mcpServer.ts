@@ -140,7 +140,8 @@ export function buildServer(): McpServer {
       title: 'Get patch schema',
       description:
         'The Box Of Synths patch recipe as a real JSON Schema (2020-12) document, derived from SynthRecipe.h: ' +
-        'schema version 2, the IR block, slots, and the on flag on controls.',
+        'schema version 3 (4 when granular is enabled): three LFOs, a second filter, the pitch envelope, tune, ' +
+        'the comp/reverb/ott/fold modules, the IR block, slots, and the on flag on controls.',
       inputSchema: {},
     },
     async () => json(buildPatchSchema()),
@@ -302,7 +303,9 @@ export function buildServer(): McpServer {
       title: 'Validate a patch',
       description:
         'Validates a patch JSON against the recipe contract natively (no shell-out): field types, enum values ' +
-        'and numeric ranges (cross-referenced from the parameter registry). Returns {valid, errors[]}.',
+        'and numeric ranges (cross-referenced from the parameter registry). Returns {valid, errors[], warnings[]}: ' +
+        'wrong shapes, wrong types and words outside a closed list are errors; a number outside its range is a ' +
+        'warning and does not make the patch invalid.',
       inputSchema: {
         patch: z.unknown().describe('The patch JSON to validate.'),
       },
@@ -317,12 +320,12 @@ export function buildServer(): McpServer {
       title: 'Clamp a patch into the contract',
       description:
         'The forgiving counterpart to validate_patch. Takes anything patch-shaped and returns the canonical ' +
-        'patch the plugin would load: defaults filled, types coerced, unrecognised fields dropped, and every ' +
+        'patch the plugin would load: defaults filled, types coerced, unrecognised fields carried through untouched, and every ' +
         'addressable parameter pulled into its registry range. It does not do this silently -- `changes` names ' +
         'every value you supplied that was clamped or dropped, with its path, so you can see that your 40000 Hz ' +
         'cutoff became 18000 rather than wondering why the patch sounds wrong. What clamping cannot repair is ' +
-        'reported too: a bad closed-vocabulary value (family, wave, filter type) is left alone rather than ' +
-        'guessed at, and listed in `remaining_errors`. Use this while iterating; use validate_patch when you ' +
+        'reported too: a bad closed-vocabulary value (wave, filter type) is left alone rather than ' +
+        'guessed at, and listed in `remaining_errors`; leftover range warnings come back as `remaining_warnings`. Use this while iterating; use validate_patch when you ' +
         'want to be told no instead of being repaired.',
       inputSchema: {
         patch: z.unknown().describe('The patch JSON to canonicalise.'),
@@ -392,7 +395,7 @@ export function buildServer(): McpServer {
       }
       const internal = parsePatch(patch);
       internal.slots = internal.slots.filter((s) => !(s.kind === 'param' && s.ref === param));
-      internal.slots.push({ kind: 'param', ref: param, label: label ?? def.label, locked: false });
+      internal.slots.push({ kind: 'param', ref: param, label: label ?? def.label, locked: false, bypassed: false, position: -1 });
       return json({ ok: true, patch: serializePatch(internal) });
     },
   );
@@ -543,7 +546,7 @@ export function buildServer(): McpServer {
       title: 'Load a patch into the plugin',
       description: "Drops a patch JSON in the plugin's Inbox; a running instance puts it on the synth as one undo step and says so in the chat. Pass `answers` with a request id from plugin_read_requests to answer that request (it is cleared from the Outbox), and `note` for a line in the chat. The patch is clamped on the way in, so the dials the player sees match what the engine will do with it; anything that had to move comes back in `clamped`. Validate first (validate_patch) if you want to be told no rather than repaired.",
       inputSchema: {
-        patch: z.record(z.unknown()).optional().describe('A patch JSON (schema 2). Either this or `url`.'),
+        patch: z.record(z.unknown()).optional().describe('A patch JSON (schema 3). Either this or `url`.'),
         url: z
           .string()
           .optional()

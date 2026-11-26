@@ -2,14 +2,14 @@
 //
 // The contract has two doors. validate_patch is the strict one -- it rejects and explains,
 // and never alters anything. canonicalize() (recipe.ts) is the forgiving one the plugin
-// itself uses: it takes anything patch-shaped, clamps every number into range, coerces
-// types, fills defaults and drops what it doesn't recognise, and always yields something
+// itself uses: it takes anything patch-shaped, coerces types, fills defaults and carries every
+// key it does not model through untouched (schema 3), and always yields something
 // loadable. The forgiving door is the more useful one for an agent iterating on a patch,
 // but on its own it is silent: you get a valid patch back with no indication that your
 // 40 kHz cutoff quietly became 18 kHz.
 //
 // So this module canonicalises, then diffs the caller's input against the result and
-// reports every value that was changed or dropped. Only fields the caller actually supplied
+// reports every value that was changed or dropped (a carried-through key is neither). Only fields the caller actually supplied
 // are compared -- defaults filled in for absent fields are not "changes" and would drown
 // the useful signal.
 //
@@ -84,7 +84,7 @@ function walk(input: unknown, canon: unknown, path: string, out: Change[]): void
     for (let i = 0; i < input.length; i++) {
       const child = `${path}[${i}]`;
       if (i >= canon.length) {
-        // e.g. a 4th oscillator or a 3rd LFO: parsed, then cut to the contract's limit
+        // e.g. a 4th oscillator: parsed, then cut to the contract's limit
         out.push({ path: child, action: 'dropped', from: input[i] });
         if (out.length >= MAX_CHANGES) return;
         continue;
@@ -115,6 +115,9 @@ export interface ClampResult {
    *  survives canonicalisation and is reported here instead of being silently replaced
    *  with a family the caller never asked for. Absent when the result validates clean. */
   remaining_errors?: string[];
+  /** The validator's warnings on the clamped patch (numbers outside a registry range that the
+   *  registry pass could not reach, which do not make a patch invalid). Absent when there are none. */
+  remaining_warnings?: string[];
   truncated?: boolean;
   note?: string;
 }
@@ -162,6 +165,7 @@ export function clampPatch(input: unknown): ClampResult {
     changed: changes.length > 0 || !isPlainObject(input),
     changes,
     ...(verdict.valid ? {} : { remaining_errors: verdict.errors }),
+    ...(verdict.warnings.length > 0 ? { remaining_warnings: verdict.warnings } : {}),
     ...(truncated ? { truncated: true } : {}),
     ...(isPlainObject(input)
       ? {}

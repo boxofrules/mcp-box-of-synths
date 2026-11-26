@@ -14,6 +14,14 @@ import path from 'node:path';
 import { REPO_ROOT } from './paths.js';
 import {
   SCHEMA_VERSION,
+  GRANULAR_SCHEMA_VERSION,
+  LFO_COUNT,
+  FILTER2_TYPE_NAMES,
+  FILTER2_ROUTING_NAMES,
+  PITCH_ENV_DEST_NAMES,
+  WIDTH_MODE_NAMES,
+  VOWEL_NAMES,
+  LFO_SYNC_NAMES,
   FAMILIES,
   WAVE_NAMES,
   LFO_SHAPE_NAMES,
@@ -47,6 +55,11 @@ let cachedVersion: string | undefined;
 export function serverVersion(): string {
   if (cachedVersion === undefined) {
     let v = '0.0.0';
+    // the self-contained program has no package.json beside it: its build writes the version in
+    if (typeof process.env.BOSYN_MCP_VERSION === 'string' && process.env.BOSYN_MCP_VERSION !== '') {
+      cachedVersion = process.env.BOSYN_MCP_VERSION;
+      return cachedVersion;
+    }
     try {
       const pkg = JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
       if (typeof pkg.version === 'string') v = pkg.version;
@@ -188,7 +201,13 @@ export function buildCapabilities(runtime: RuntimeFacts): Capabilities {
       waves: WAVE_NAMES,
       lfo_shapes: LFO_SHAPE_NAMES,
       lfo_dests: LFO_DEST_NAMES,
+      lfo_syncs: LFO_SYNC_NAMES,
       filter_types: FILTER_TYPE_NAMES,
+      filter2_types: FILTER2_TYPE_NAMES,
+      filter2_routings: FILTER2_ROUTING_NAMES,
+      pitch_env_dests: PITCH_ENV_DEST_NAMES,
+      width_modes: WIDTH_MODE_NAMES,
+      vowels: VOWEL_NAMES,
       sub_waves: SUB_WAVE_NAMES,
       ir_sources: IR_SOURCES,
       control_targets: CONTROL_TARGETS,
@@ -202,11 +221,12 @@ export function buildCapabilities(runtime: RuntimeFacts): Capabilities {
     },
 
     // The counts the validator enforces. Numeric per-parameter ranges are not repeated
-    // here -- there are 112 of them and list_params/get_schema carry them properly.
+    // here -- there are well over a hundred and list_params/get_schema carry them properly.
     limits: {
       oscs: { min: 1, max: 3 },
-      lfos: { min: 0, max: 2 },
+      lfos: { min: 0, max: LFO_COUNT },
       harmonics_per_osc: { max: 16 },
+      schema_versions: { current: SCHEMA_VERSION, granular: GRANULAR_SCHEMA_VERSION },
       note: 'Per-parameter numeric ranges come from list_params (or get_schema, which folds them into JSON Schema).',
     },
 
@@ -239,7 +259,7 @@ export function buildCapabilities(runtime: RuntimeFacts): Capabilities {
       'Understand the request: resolve_identity tells you which record and which synth the ' +
         'database matched, and why. search_knowledge is the free-text way in when you want more than the top match.',
       'Get the shape: get_schema returns JSON Schema for a whole patch; list_params returns the ' +
-        '112 addressable parameters with their ranges.',
+        `${allParams().length} addressable parameters with their ranges.`,
       'Write the patch yourself, or call design_patch to start from the rule-based designer and edit its output.',
       'Fix it up: clamp_patch returns the canonical form with every addressable parameter pulled into range, ' +
         'naming what it changed and what it could not repair. validate_patch is the strict gate -- it rejects ' +

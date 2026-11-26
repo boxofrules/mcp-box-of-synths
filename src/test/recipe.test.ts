@@ -21,31 +21,35 @@ test('empty input parses to the full documented defaults', () => {
   assert.deepEqual(p.slots, []);
   assert.deepEqual(p.controls, []);
   assert.deepEqual(p.values, {});
-  assert.equal(p.schema, 2);
+  assert.equal(p.schema, 3);
 });
 
-test('schema always serializes as 2, even if a different value was read in', () => {
+test('schema always serializes as 3 (4 with granular enabled), even if a different value was read in', () => {
   const p1 = canonicalize({ schema: 1 });
-  assert.equal(p1.schema, 2);
+  assert.equal(p1.schema, 3);
   const p2 = canonicalize({ schema: 999 });
-  assert.equal(p2.schema, 2);
+  assert.equal(p2.schema, 3);
   const p3 = canonicalize({}); // schema missing entirely
-  assert.equal(p3.schema, 2);
+  assert.equal(p3.schema, 3);
+  const p4 = canonicalize({ granular: { enabled: true } });
+  assert.equal(p4.schema, 4);
+  assert.deepEqual(p4.granular, { enabled: true }, 'granular is carried through');
 });
 
-test('lfos is always a fixed 2-element array; an unspecified trailing slot keeps the ' +
+test('lfos is always a fixed 3-element array; an unspecified trailing slot keeps the ' +
   'struct default (dest "pitch"), not the per-field parse default ("cutoff")', () => {
   const oneLfo = canonicalize({ lfos: [{ shape: 'square', rate_hz: 2, dest: 'amp', amount: 0.5, delay_ms: 10 }] });
   const lfos = oneLfo.lfos as any[];
-  assert.equal(lfos.length, 2, 'lfos must always serialize as exactly 2 entries');
+  assert.equal(lfos.length, 3, 'lfos must always serialize as exactly 3 entries');
   assert.deepEqual(lfos[0], { shape: 'square', rate_hz: 2, sync: '', dest: 'amp', amount: 0.5, delay_ms: 10 });
   assert.deepEqual(lfos[1], { shape: 'tri', rate_hz: 5, sync: '', dest: 'pitch', amount: 0, delay_ms: 0 }, 'untouched slot keeps struct defaults, dest=pitch');
 
   const noLfos = canonicalize({});
   const lfos2 = noLfos.lfos as any[];
-  assert.equal(lfos2.length, 2);
+  assert.equal(lfos2.length, 3);
   assert.equal(lfos2[0].dest, 'pitch');
   assert.equal(lfos2[1].dest, 'pitch');
+  assert.equal(lfos2[2].dest, 'pitch');
 });
 
 test('an lfo object present but missing its own "dest" key defaults to "cutoff" (not "pitch")', () => {
@@ -131,7 +135,7 @@ test('setting an osc index beyond numOscs is retained internally but not seriali
 test('non-object input (string/number/array/null) parses to full defaults rather than throwing', () => {
   for (const bad of ['not json', 42, null, undefined, [1, 2, 3]] as unknown[]) {
     const p = canonicalize(bad);
-    assert.equal(p.schema, 2);
+    assert.equal(p.schema, 3);
     assert.equal((p.oscs as any[]).length, 1);
   }
 });

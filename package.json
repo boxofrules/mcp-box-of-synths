@@ -1,6 +1,6 @@
 {
   "name": "mcp-box-of-synths",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Box Of Synths MCP server: the parameter registry, the patch recipe schema, knowledge-base search, patch design/render/validate, themes, the local preset library, and the running plugin's Inbox and Outbox, over stdio or streamable HTTP",
   "type": "module",
   "main": "dist/server.js",
@@ -24,6 +24,8 @@
   "devDependencies": {
     "@types/express": "^5.0.0",
     "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "postject": "^1.0.0-alpha.6",
     "typescript": "^5.9.0"
   },
   "private": true,

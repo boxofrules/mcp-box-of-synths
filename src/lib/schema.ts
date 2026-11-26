@@ -9,6 +9,13 @@ import {
   CONTROL_TARGETS,
   FAMILIES,
   FILTER_TYPE_NAMES,
+  FILTER2_ROUTING_NAMES,
+  FILTER2_TYPE_NAMES,
+  GRANULAR_SCHEMA_VERSION,
+  LFO_COUNT,
+  PITCH_ENV_DEST_NAMES,
+  VOWEL_NAMES,
+  WIDTH_MODE_NAMES,
   FX_REFS,
   LINK_SOURCES,
   LINK_TARGETS,
@@ -50,7 +57,13 @@ export function buildPatchSchema(): Record<string, unknown> {
       fm_index: { type: 'number', ...oscN('osc1.fm_index', { min: 0, max: 12, default: 0 }), description: 'FM depth.' },
       fm_env: { type: 'number', ...oscN('osc1.fm_env', { min: 0, max: 1, default: 0 }), description: 'How much the filter envelope drives the FM depth.' },
       feedback: { type: 'number', ...oscN('osc1.feedback', { min: 0, max: 1, default: 0 }), description: 'Self phase-modulation: a sine turns saw-like as it rises.' },
+      sync: { type: 'boolean', default: false, description: 'Hard-syncs this oscillator to the one before it.' },
+      ring: { type: 'boolean', default: false, description: 'Ring-modulates this oscillator with the one before it.' },
+      invert: { type: 'boolean', default: false, description: 'Flips the polarity of this oscillator.' },
+      morph: { type: 'number', ...oscN('osc1.morph', { min: 0, max: 1, default: 0 }), description: 'Crossfade from wave to morph_to; 0 is wave alone.' },
+      morph_to: { type: 'string', enum: [...WAVE_NAMES.slice(0, 5)], default: 'saw', description: 'The classic wave morph blends toward. Written only when morph is above 0.' },
       harmonics: { type: 'array', items: { type: 'number', minimum: 0, maximum: 1 }, maxItems: 16, description: 'For wave "harmonic": up to 16 partial levels, an additive oscillator.' },
+      harmonic_phases: { type: 'array', items: { type: 'number' }, maxItems: 16, description: 'For wave "harmonic": a phase per partial.' },
     },
   };
 
@@ -80,6 +93,7 @@ export function buildPatchSchema(): Record<string, unknown> {
       dest: { type: 'string', enum: [...LFO_DEST_NAMES], default: 'cutoff' },
       amount: { type: 'number', ...numFrom('lfo1.amount', { min: 0, max: 1, default: 0 }) },
       delay_ms: { type: 'number', ...numFrom('lfo1.delay_ms', { min: 0, max: 5000, default: 0 }) },
+      keytrack: { type: 'boolean', default: false, description: 'The rate follows the played note.' },
     },
   };
 
@@ -104,6 +118,8 @@ export function buildPatchSchema(): Record<string, unknown> {
           properties: {
             target: { type: 'string', enum: [...CONTROL_TARGETS] },
             scale: { type: 'number', default: 1 },
+            off: { type: 'boolean', default: false, description: 'This one map is switched off.' },
+            bake: { type: 'number', default: 0, description: 'An offset baked into the target when the macro is resolved.' },
           },
           required: ['target'],
         },
@@ -128,6 +144,8 @@ export function buildPatchSchema(): Record<string, unknown> {
       },
       label: { type: 'string' },
       locked: { type: 'boolean', default: false },
+      bypassed: { type: 'boolean', default: false, description: 'kind "fx": the tile is bypassed.' },
+      position: { type: 'integer', minimum: 0, description: 'kind "fx": the tile\'s place in the post chain; omitted when unplaced.' },
     },
   };
   const linkSchema = {
@@ -180,11 +198,12 @@ export function buildPatchSchema(): Record<string, unknown> {
         description: 'A bank of three vowel peaks after the filter. Sweep morph with an LFO (dest "formant") for a talking, vowel or "yoi" growl.',
         properties: {
           on: { ...onOff, description: 'Switches the formant bank on.' },
-          vowel_a: { type: 'string', enum: ['a', 'e', 'i', 'o', 'u'], default: 'a', description: 'First formant vowel.' },
-          vowel_b: { type: 'string', enum: ['a', 'e', 'i', 'o', 'u'], default: 'o', description: 'Second formant vowel.' },
+          vowel_a: { type: 'string', enum: [...VOWEL_NAMES], default: 'a', description: 'First formant vowel.' },
+          vowel_b: { type: 'string', enum: [...VOWEL_NAMES], default: 'o', description: 'Second formant vowel.' },
           morph: { type: 'number', minimum: 0, maximum: 1, default: 0, description: 'Slides the peaks from vowel_a (0) to vowel_b (1).' },
           amount: { type: 'number', minimum: 0, maximum: 1, default: 1, description: 'Wet mix.' },
           res: { type: 'number', minimum: 0, maximum: 1, default: 0.6, description: "Peaks' sharpness: Q ~2 at 0, ~12 at 1." },
+          shift: { type: 'number', ...numFrom('fx.formant.shift', { min: -1, max: 1, default: 0 }), description: 'Moves all three peaks up or down.' },
         },
       },
       flange: {
@@ -194,6 +213,40 @@ export function buildPatchSchema(): Record<string, unknown> {
       phaser: {
         type: 'object', additionalProperties: false,
         properties: { on: onOff, amount: { type: 'number', minimum: 0, maximum: 1, default: 0.5 }, rate_hz: { type: 'number', minimum: 0.05, maximum: 5, default: 0.5 } },
+      },
+      comp: {
+        type: 'object', additionalProperties: false,
+        properties: {
+          on: onOff,
+          amount: { type: 'number', ...numFrom('fx.comp.amount', { min: 0, max: 1, default: 0.5 }) },
+          attack_ms: { type: 'number', ...numFrom('fx.comp.attack_ms', { min: 0.1, max: 100, default: 10 }) },
+          release_ms: { type: 'number', ...numFrom('fx.comp.release_ms', { min: 10, max: 1000, default: 100 }) },
+        },
+      },
+      reverb: {
+        type: 'object', additionalProperties: false,
+        properties: {
+          on: onOff,
+          mix: { type: 'number', ...numFrom('fx.reverb.mix', { min: 0, max: 1, default: 0.3 }) },
+          size: { type: 'number', ...numFrom('fx.reverb.size', { min: 0, max: 1, default: 0.5 }) },
+          damp: { type: 'number', ...numFrom('fx.reverb.damp', { min: 0, max: 1, default: 0.5 }) },
+        },
+      },
+      ott: {
+        type: 'object', additionalProperties: false,
+        properties: {
+          on: onOff,
+          depth: { type: 'number', ...numFrom('fx.ott.depth', { min: 0, max: 1, default: 0.5 }) },
+          time: { type: 'number', ...numFrom('fx.ott.time', { min: 0, max: 1, default: 0.5 }) },
+        },
+      },
+      fold: {
+        type: 'object', additionalProperties: false,
+        properties: {
+          on: onOff,
+          amount: { type: 'number', ...numFrom('fx.fold.amount', { min: 0, max: 1, default: 0 }) },
+          shape: { type: 'number', ...numFrom('fx.fold.shape', { min: 0, max: 1, default: 0 }) },
+        },
       },
     },
   };
@@ -206,18 +259,20 @@ export function buildPatchSchema(): Record<string, unknown> {
       'A Box Of Synths synth patch recipe (bos_synth::Patch, Source/SynthRecipe.h). The engine renders this; ' +
       'the parameter registry (list_params) names every field this schema also bounds.',
     type: 'object',
-    additionalProperties: false,
+    // the app carries keys this schema does not name (a designer's note, sournd slots), and so does
+    // this server: validate_patch and canonicalize accept and keep them
+    additionalProperties: true,
     properties: {
       schema: {
         type: 'integer',
-        const: SCHEMA_VERSION,
+        enum: [SCHEMA_VERSION, GRANULAR_SCHEMA_VERSION],
         default: SCHEMA_VERSION,
         description:
           'Recipe schema version, bumped whenever the contract changes so a reader can migrate. ' +
-          'Serialized patches always carry the current version (2).',
+          `Serialized patches carry ${SCHEMA_VERSION}, or ${GRANULAR_SCHEMA_VERSION} when granular.enabled is true.`,
       },
       name: { type: 'string', default: 'Init' },
-      family: { type: 'string', enum: [...FAMILIES], default: 'lead' },
+      family: { type: 'string', default: 'lead', description: 'A label; any word is accepted.', examples: [...FAMILIES] },
       oscs: {
         type: 'array',
         description: 'Up to 3 oscillators. Array length becomes the patch\'s active oscillator count.',
@@ -240,6 +295,7 @@ export function buildPatchSchema(): Record<string, unknown> {
         additionalProperties: false,
         properties: {
           type: { type: 'string', enum: [...FILTER_TYPE_NAMES], default: 'lp24' },
+          on: { type: 'boolean', default: true, description: 'false bypasses the filter.' },
           cutoff_hz: { type: 'number', ...numFrom('filter.cutoff_hz', { min: 30, max: 18000, default: 4000 }) },
           res: { type: 'number', ...numFrom('filter.res', { min: 0, max: 0.98, default: 0.1 }) },
           env_amount: { type: 'number', ...numFrom('filter.env_amount', { min: -1, max: 1, default: 0 }) },
@@ -247,13 +303,48 @@ export function buildPatchSchema(): Record<string, unknown> {
           drive: { type: 'number', ...numFrom('filter.drive', { min: 0, max: 1, default: 0 }) },
         },
       },
+      filter2: {
+        type: 'object',
+        additionalProperties: false,
+        description: 'A second filter, in series or in parallel with the first.',
+        properties: {
+          on: { type: 'boolean', default: false },
+          type: { type: 'string', enum: [...FILTER2_TYPE_NAMES], default: FILTER2_TYPE_NAMES[0] },
+          cutoff_hz: { type: 'number', ...numFrom('filter2.cutoff_hz', { min: 30, max: 18000, default: 200 }) },
+          res: { type: 'number', ...numFrom('filter2.res', { min: 0, max: 0.98, default: 0.1 }) },
+          key_track: { type: 'number', ...numFrom('filter2.key_track', { min: 0, max: 1, default: 0 }) },
+          routing: { type: 'string', enum: [...FILTER2_ROUTING_NAMES], default: FILTER2_ROUTING_NAMES[0] },
+        },
+      },
+      pitch_env: {
+        type: 'object',
+        additionalProperties: false,
+        description: 'A pitch envelope sent to one destination.',
+        properties: {
+          a_ms: { type: 'number', ...numFrom('pitch_env.a_ms', { min: 0.5, max: 8000, default: 0.5 }) },
+          d_ms: { type: 'number', ...numFrom('pitch_env.d_ms', { min: 5, max: 12000, default: 100 }) },
+          s: { type: 'number', ...numFrom('pitch_env.s', { min: 0, max: 1, default: 0 }) },
+          r_ms: { type: 'number', ...numFrom('pitch_env.r_ms', { min: 5, max: 12000, default: 100 }) },
+          amount_semis: { type: 'number', ...numFrom('pitch_env.amount_semis', { min: -48, max: 48, default: 0 }) },
+          dest: { type: 'string', enum: [...PITCH_ENV_DEST_NAMES], default: PITCH_ENV_DEST_NAMES[0] },
+        },
+      },
+      transpose: { type: 'number', ...numFrom('tune.semis', { min: -24, max: 24, default: 0 }), description: 'Whole-patch transpose in semitones.' },
+      tune_cents: { type: 'number', ...numFrom('tune.cents', { min: -100, max: 100, default: 0 }), description: 'Whole-patch fine tune in cents.' },
+      tune_blend: { type: 'number', ...numFrom('tune.blend', { min: 0, max: 1, default: 1 }), description: 'How much of the tuned signal is blended in.' },
+      bend_range: { type: 'number', ...numFrom('voicing.bend_range', { min: 0, max: 24, default: 2 }), description: 'Pitch-bend range in semitones.' },
+      granular: {
+        type: 'object',
+        description: 'The granular block. Free-form here: its fields are carried through untouched. When enabled is true the patch is stamped with the granular schema version.',
+        properties: { enabled: { type: 'boolean', default: false } },
+      },
       amp_env: envSchema('amp_env', { a: 5, d: 200, s: 0.8, r: 300 }),
       filter_env: envSchema('filter_env', { a: 2, d: 300, s: 0.3, r: 300 }),
       lfos: {
         type: 'array',
-        description: 'Always exactly 2 LFOs once resolved by the engine; fewer may be supplied and default in.',
+        description: `Always exactly ${LFO_COUNT} LFOs once resolved by the engine; fewer may be supplied and default in.`,
         minItems: 0,
-        maxItems: 2,
+        maxItems: LFO_COUNT,
         items: lfoSchema,
       },
       glide_ms: { type: 'number', ...numFrom('glide_ms', { min: 0, max: 3000, default: 0 }) },
@@ -288,6 +379,7 @@ export function buildPatchSchema(): Record<string, unknown> {
               time_ms: { type: 'number', ...numFrom('fx.delay.time_ms', { min: 10, max: 2000, default: 380 }) },
               feedback: { type: 'number', ...numFrom('fx.delay.feedback', { min: 0, max: 0.95, default: 0.35 }) },
               mix: { type: 'number', ...numFrom('fx.delay.mix', { min: 0, max: 1, default: 0.2 }) },
+              sync: { type: 'string', enum: [...LFO_SYNC_NAMES], default: '', description: 'Note value that locks the delay to the host tempo; "" uses time_ms.' },
             },
           },
         },
@@ -315,6 +407,8 @@ export function buildPatchSchema(): Record<string, unknown> {
           gain_db: { type: 'number', ...numFrom('mix.gain_db', { min: -36, max: 12, default: 0 }) },
           pan: { type: 'number', ...numFrom('mix.pan', { min: -1, max: 1, default: 0 }) },
           limit_db: { type: 'number', ...numFrom('mix.limit_db', { min: -24, max: 0, default: 0 }) },
+          width: { type: 'number', ...numFrom('mix.width', { min: 0, max: 2, default: 1 }) },
+          width_mode: { type: 'string', enum: [...WIDTH_MODE_NAMES], default: WIDTH_MODE_NAMES[0] },
         },
       },
       analogue: {
@@ -323,12 +417,19 @@ export function buildPatchSchema(): Record<string, unknown> {
         description:
           'A fixed vintage pre-amp colour stage on the voice sum, after the filter and before the post processing modules.',
         properties: {
-          voice: { type: 'integer', ...numFrom('analogue.voice', { min: 0, max: 19, default: 4 }), description: 'Which of the 20 voices (see list_params analogue.voice choices, or ANALOGUE_VOICE_NAMES).' },
-          amount: { type: 'integer', ...numFrom('analogue.amount', { min: 0, max: 100, default: 0 }), description: 'Additive; 0 = bypassed.' },
+          voice: { type: 'integer', minimum: 0, maximum: 19, default: 4, description: 'Which of the 20 voices, 0-19 (see ANALOGUE_VOICE_NAMES). The registry id analogue.voice is the 1-20 UI value; this JSON field is one lower.' },
+          amount: { type: 'number', ...numFrom('analogue.amount', { min: 0, max: 100, default: 0 }), description: 'Additive; 0 = bypassed.' },
         },
       },
       modules: modulesSchema,
-      post: { type: 'object', additionalProperties: false, properties: { on: { type: 'boolean', default: false, description: 'The POST PROCESSING row is open.' } } },
+      post: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          on: { type: 'boolean', default: false, description: 'The POST PROCESSING row is open.' },
+          blend: { type: 'number', ...numFrom('fx.blend', { min: 0, max: 1, default: 1 }), description: 'Wet/dry blend of the whole post chain.' },
+        },
+      },
       links: { type: 'array', items: linkSchema, maxItems: 24 },
       controls: {
         type: 'array',

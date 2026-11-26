@@ -8,6 +8,37 @@ The version tracks the plugin's.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-26
+
+### Fixed
+- **Level with the app again: recipe schema 3.** The server still described schema 2 while Box Of
+  Synths had written schema 3 since September, so `validate_patch` rejected nearly every sound the
+  app saved (three LFOs, the 60 bank waves, the newer effect tiles and modulation sources) and
+  `canonicalize` dropped the parts it did not know. Reported on r/VSTi. Now:
+  three LFOs with `sync` and `keytrack`; 66 waves and 65 LFO shapes; oscillator `sync`, `ring`,
+  `invert`, `morph`; the second filter, the pitch envelope, tuning, bend range, width; the
+  compressor, reverb, OTT and fold modules; 13 modulation sources and 47 targets; 15 effect tiles
+  and `fx.file.*`; schema 4 for granular sounds.
+- **Nothing is lost on a round trip.** Every part of a patch the server does not model field by
+  field is carried through untouched, so reading a sound from the synth, changing one control and
+  sending it back changes only that control.
+
+### Changed
+- **188 parameters** (was 112): `list_params`, `set_param` and `add_slot` cover every control the
+  app's registry has. `analogue.voice` now counts 1 to 20 like the app's dial (the recipe still
+  stores 0 to 19).
+- **`validate_patch` returns `warnings` beside `errors`.** A number outside a dial's range is a
+  warning and no longer makes a patch invalid: the app saves such values itself and bounds them
+  when it plays. Wrong shapes, wrong types and unknown words are still errors. `clamp_patch` pulls
+  numbers into range as before.
+- `family` is any word (the app writes "init" and others), no longer a closed list.
+- The word lists and the registry are generated from the app (`scripts/extract-contract.mjs` ->
+  `data/contract.generated.json`, `data/params.generated.json`), not written by hand.
+
+### Added
+- `scripts/build-standalone.mjs`: the self-contained program the Box Of Synths 1.1.0 installers
+  ship (one executable per platform with its runtime inside).
+
 ### Added
 - **`plugin_draw_wave` and `plugin_use_draw_take`** (24 Nov 2026): send a drawn waveform (or a named
   sine / saw / square / triangle / pulse) to the running plugin as `agent.draw.json`; the app's own

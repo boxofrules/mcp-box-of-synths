@@ -1,8 +1,7 @@
 {
-  "$generatedBy": "scripts/extract-params.mjs",
-  "$source": "inst-box-of-synths/Source/SynthParams.h (bos_synth::ParamRegistry)",
-  "generatedAt": "2026-09-06T15:37:26.924Z",
-  "count": 112,
+  "$generatedBy": "scripts/extract-contract.mjs",
+  "$source": "BoSynTest params",
+  "count": 188,
   "params": [
     {
       "id": "osc1.wave",
@@ -10,7 +9,7 @@
       "group": "OSC 1",
       "kind": "choice",
       "min": 0,
-      "max": 5,
+      "max": 65,
       "default": 0,
       "choices": [
         "SAW",
@@ -18,7 +17,67 @@
         "PULSE",
         "TRI",
         "SINE",
-        "HARMONIC"
+        "HARMONIC",
+        "Soft saw",
+        "Bright saw",
+        "Saw stack",
+        "Soft square",
+        "Pulse 25",
+        "Pulse 12",
+        "Double pulse",
+        "Skew triangle",
+        "Bright triangle",
+        "Notched saw",
+        "Stairs 8",
+        "Stairs 4",
+        "Sync 2",
+        "Sync 3",
+        "Sync 4",
+        "Sync saw",
+        "Sync sweep",
+        "Folded sine",
+        "Deep fold",
+        "Clipped sine",
+        "Half sine",
+        "Rectified sine",
+        "Crushed saw",
+        "Crushed sine",
+        "Spike",
+        "Drawbar 16 8",
+        "Full drawbar",
+        "Jazz drawbar",
+        "Pipe",
+        "Reed",
+        "Odd stack",
+        "Even stack",
+        "Comb 5",
+        "Vowel ah",
+        "Vowel eh",
+        "Vowel ee",
+        "Vowel oh",
+        "Vowel oo",
+        "Nasal",
+        "Pluck",
+        "Bass string",
+        "Tine",
+        "Clav",
+        "Muted string",
+        "Bell",
+        "Glass",
+        "Metal",
+        "FM 2",
+        "FM 3",
+        "Bright FM",
+        "Buzz",
+        "Grit",
+        "Rough",
+        "Noise cycle",
+        "Digit",
+        "Octaves",
+        "Fifths",
+        "Power chord",
+        "Major",
+        "Minor"
       ]
     },
     {
@@ -85,8 +144,7 @@
       "min": 0.25,
       "max": 16,
       "default": 1,
-      "unit": "x",
-      "skew": 0.5
+      "unit": "x"
     },
     {
       "id": "osc1.fm_from",
@@ -110,8 +168,7 @@
       "kind": "float",
       "min": 0,
       "max": 12,
-      "default": 0,
-      "skew": 0.6
+      "default": 0
     },
     {
       "id": "osc1.fm_env",
@@ -132,12 +189,46 @@
       "default": 0
     },
     {
+      "id": "osc1.invert",
+      "label": "PHASE",
+      "group": "OSC 1",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "osc1.morph",
+      "label": "MORPH",
+      "group": "OSC 1",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "osc1.morph_to",
+      "label": "MORPH TO",
+      "group": "OSC 1",
+      "kind": "choice",
+      "min": 0,
+      "max": 4,
+      "default": 1,
+      "choices": [
+        "SAW",
+        "SQUARE",
+        "PULSE",
+        "TRI",
+        "SINE"
+      ]
+    },
+    {
       "id": "osc2.wave",
       "label": "WAVE",
       "group": "OSC 2",
       "kind": "choice",
       "min": 0,
-      "max": 5,
+      "max": 65,
       "default": 0,
       "choices": [
         "SAW",
@@ -145,7 +236,67 @@
         "PULSE",
         "TRI",
         "SINE",
-        "HARMONIC"
+        "HARMONIC",
+        "Soft saw",
+        "Bright saw",
+        "Saw stack",
+        "Soft square",
+        "Pulse 25",
+        "Pulse 12",
+        "Double pulse",
+        "Skew triangle",
+        "Bright triangle",
+        "Notched saw",
+        "Stairs 8",
+        "Stairs 4",
+        "Sync 2",
+        "Sync 3",
+        "Sync 4",
+        "Sync saw",
+        "Sync sweep",
+        "Folded sine",
+        "Deep fold",
+        "Clipped sine",
+        "Half sine",
+        "Rectified sine",
+        "Crushed saw",
+        "Crushed sine",
+        "Spike",
+        "Drawbar 16 8",
+        "Full drawbar",
+        "Jazz drawbar",
+        "Pipe",
+        "Reed",
+        "Odd stack",
+        "Even stack",
+        "Comb 5",
+        "Vowel ah",
+        "Vowel eh",
+        "Vowel ee",
+        "Vowel oh",
+        "Vowel oo",
+        "Nasal",
+        "Pluck",
+        "Bass string",
+        "Tine",
+        "Clav",
+        "Muted string",
+        "Bell",
+        "Glass",
+        "Metal",
+        "FM 2",
+        "FM 3",
+        "Bright FM",
+        "Buzz",
+        "Grit",
+        "Rough",
+        "Noise cycle",
+        "Digit",
+        "Octaves",
+        "Fifths",
+        "Power chord",
+        "Major",
+        "Minor"
       ]
     },
     {
@@ -212,8 +363,7 @@
       "min": 0.25,
       "max": 16,
       "default": 1,
-      "unit": "x",
-      "skew": 0.5
+      "unit": "x"
     },
     {
       "id": "osc2.fm_from",
@@ -237,8 +387,7 @@
       "kind": "float",
       "min": 0,
       "max": 12,
-      "default": 0,
-      "skew": 0.6
+      "default": 0
     },
     {
       "id": "osc2.fm_env",
@@ -259,12 +408,64 @@
       "default": 0
     },
     {
+      "id": "osc2.sync",
+      "label": "SYNC",
+      "group": "OSC 2",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "osc2.ring",
+      "label": "RING",
+      "group": "OSC 2",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "osc2.invert",
+      "label": "PHASE",
+      "group": "OSC 2",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "osc2.morph",
+      "label": "MORPH",
+      "group": "OSC 2",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "osc2.morph_to",
+      "label": "MORPH TO",
+      "group": "OSC 2",
+      "kind": "choice",
+      "min": 0,
+      "max": 4,
+      "default": 1,
+      "choices": [
+        "SAW",
+        "SQUARE",
+        "PULSE",
+        "TRI",
+        "SINE"
+      ]
+    },
+    {
       "id": "osc3.wave",
       "label": "WAVE",
       "group": "OSC 3",
       "kind": "choice",
       "min": 0,
-      "max": 5,
+      "max": 65,
       "default": 0,
       "choices": [
         "SAW",
@@ -272,7 +473,67 @@
         "PULSE",
         "TRI",
         "SINE",
-        "HARMONIC"
+        "HARMONIC",
+        "Soft saw",
+        "Bright saw",
+        "Saw stack",
+        "Soft square",
+        "Pulse 25",
+        "Pulse 12",
+        "Double pulse",
+        "Skew triangle",
+        "Bright triangle",
+        "Notched saw",
+        "Stairs 8",
+        "Stairs 4",
+        "Sync 2",
+        "Sync 3",
+        "Sync 4",
+        "Sync saw",
+        "Sync sweep",
+        "Folded sine",
+        "Deep fold",
+        "Clipped sine",
+        "Half sine",
+        "Rectified sine",
+        "Crushed saw",
+        "Crushed sine",
+        "Spike",
+        "Drawbar 16 8",
+        "Full drawbar",
+        "Jazz drawbar",
+        "Pipe",
+        "Reed",
+        "Odd stack",
+        "Even stack",
+        "Comb 5",
+        "Vowel ah",
+        "Vowel eh",
+        "Vowel ee",
+        "Vowel oh",
+        "Vowel oo",
+        "Nasal",
+        "Pluck",
+        "Bass string",
+        "Tine",
+        "Clav",
+        "Muted string",
+        "Bell",
+        "Glass",
+        "Metal",
+        "FM 2",
+        "FM 3",
+        "Bright FM",
+        "Buzz",
+        "Grit",
+        "Rough",
+        "Noise cycle",
+        "Digit",
+        "Octaves",
+        "Fifths",
+        "Power chord",
+        "Major",
+        "Minor"
       ]
     },
     {
@@ -339,8 +600,7 @@
       "min": 0.25,
       "max": 16,
       "default": 1,
-      "unit": "x",
-      "skew": 0.5
+      "unit": "x"
     },
     {
       "id": "osc3.fm_from",
@@ -364,8 +624,7 @@
       "kind": "float",
       "min": 0,
       "max": 12,
-      "default": 0,
-      "skew": 0.6
+      "default": 0
     },
     {
       "id": "osc3.fm_env",
@@ -386,12 +645,194 @@
       "default": 0
     },
     {
+      "id": "osc3.sync",
+      "label": "SYNC",
+      "group": "OSC 3",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "osc3.ring",
+      "label": "RING",
+      "group": "OSC 3",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "osc3.invert",
+      "label": "PHASE",
+      "group": "OSC 3",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "osc3.morph",
+      "label": "MORPH",
+      "group": "OSC 3",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "osc3.morph_to",
+      "label": "MORPH TO",
+      "group": "OSC 3",
+      "kind": "choice",
+      "min": 0,
+      "max": 4,
+      "default": 1,
+      "choices": [
+        "SAW",
+        "SQUARE",
+        "PULSE",
+        "TRI",
+        "SINE"
+      ]
+    },
+    {
       "id": "oscs.count",
       "label": "OSCS",
       "group": "OSC 1",
       "kind": "int",
       "min": 1,
       "max": 3,
+      "default": 1
+    },
+    {
+      "id": "granular.root_midi",
+      "label": "ROOT NOTE",
+      "group": "GRANULAR",
+      "kind": "int",
+      "min": 0,
+      "max": 127,
+      "default": 60,
+      "unit": "MIDI"
+    },
+    {
+      "id": "granular.grain_ms",
+      "label": "GRAIN LENGTH",
+      "group": "GRANULAR",
+      "kind": "float",
+      "min": 10,
+      "max": 500,
+      "default": 80,
+      "unit": "ms"
+    },
+    {
+      "id": "granular.density",
+      "label": "DENSITY",
+      "group": "GRANULAR",
+      "kind": "float",
+      "min": 1,
+      "max": 100,
+      "default": 20,
+      "unit": "/s"
+    },
+    {
+      "id": "granular.scan",
+      "label": "SCAN",
+      "group": "GRANULAR",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "granular.spread",
+      "label": "SPREAD",
+      "group": "GRANULAR",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "granular.pitch_spray",
+      "label": "PITCH SPRAY",
+      "group": "GRANULAR",
+      "kind": "float",
+      "min": 0,
+      "max": 12,
+      "default": 0,
+      "unit": "st"
+    },
+    {
+      "id": "granular.reverse",
+      "label": "REVERSE",
+      "group": "GRANULAR",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "granular.speed",
+      "label": "SPEED",
+      "group": "GRANULAR",
+      "kind": "float",
+      "min": -2,
+      "max": 2,
+      "default": 0,
+      "unit": "x"
+    },
+    {
+      "id": "granular.jitter",
+      "label": "JITTER",
+      "group": "GRANULAR",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "granular.window",
+      "label": "WINDOW",
+      "group": "GRANULAR",
+      "kind": "choice",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "choices": [
+        "HANN",
+        "TRIANGLE",
+        "GATE",
+        "DECAY"
+      ]
+    },
+    {
+      "id": "tune.semis",
+      "label": "PITCH",
+      "group": "TRANSPOSE",
+      "kind": "int",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "unit": "st"
+    },
+    {
+      "id": "tune.cents",
+      "label": "CENTS",
+      "group": "TRANSPOSE",
+      "kind": "float",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "c"
+    },
+    {
+      "id": "tune.blend",
+      "label": "BLEND",
+      "group": "TRANSPOSE",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
       "default": 1
     },
     {
@@ -450,6 +891,15 @@
       ]
     },
     {
+      "id": "filter.on",
+      "label": "FILTER",
+      "group": "FILTER",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 1
+    },
+    {
       "id": "filter.cutoff_hz",
       "label": "CUTOFF",
       "group": "FILTER",
@@ -457,8 +907,7 @@
       "min": 30,
       "max": 18000,
       "default": 4000,
-      "unit": "Hz",
-      "skew": 0.3
+      "unit": "Hz"
     },
     {
       "id": "filter.res",
@@ -504,8 +953,7 @@
       "min": 0.5,
       "max": 8000,
       "default": 5,
-      "unit": "ms",
-      "skew": 0.35
+      "unit": "ms"
     },
     {
       "id": "amp_env.d_ms",
@@ -515,8 +963,7 @@
       "min": 5,
       "max": 12000,
       "default": 200,
-      "unit": "ms",
-      "skew": 0.35
+      "unit": "ms"
     },
     {
       "id": "amp_env.s",
@@ -535,8 +982,7 @@
       "min": 5,
       "max": 12000,
       "default": 300,
-      "unit": "ms",
-      "skew": 0.35
+      "unit": "ms"
     },
     {
       "id": "filter_env.a_ms",
@@ -546,8 +992,7 @@
       "min": 0.5,
       "max": 8000,
       "default": 5,
-      "unit": "ms",
-      "skew": 0.35
+      "unit": "ms"
     },
     {
       "id": "filter_env.d_ms",
@@ -557,8 +1002,7 @@
       "min": 5,
       "max": 12000,
       "default": 200,
-      "unit": "ms",
-      "skew": 0.35
+      "unit": "ms"
     },
     {
       "id": "filter_env.s",
@@ -577,8 +1021,137 @@
       "min": 5,
       "max": 12000,
       "default": 300,
-      "unit": "ms",
-      "skew": 0.35
+      "unit": "ms"
+    },
+    {
+      "id": "pitch_env.a_ms",
+      "label": "ATTACK",
+      "group": "PITCH ENV",
+      "kind": "float",
+      "min": 0.5,
+      "max": 8000,
+      "default": 0,
+      "unit": "ms"
+    },
+    {
+      "id": "pitch_env.d_ms",
+      "label": "DECAY",
+      "group": "PITCH ENV",
+      "kind": "float",
+      "min": 5,
+      "max": 12000,
+      "default": 150,
+      "unit": "ms"
+    },
+    {
+      "id": "pitch_env.s",
+      "label": "SUSTAIN",
+      "group": "PITCH ENV",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "pitch_env.r_ms",
+      "label": "RELEASE",
+      "group": "PITCH ENV",
+      "kind": "float",
+      "min": 5,
+      "max": 12000,
+      "default": 150,
+      "unit": "ms"
+    },
+    {
+      "id": "pitch_env.amount_semis",
+      "label": "AMOUNT",
+      "group": "PITCH ENV",
+      "kind": "float",
+      "min": -48,
+      "max": 48,
+      "default": 0,
+      "unit": "st"
+    },
+    {
+      "id": "pitch_env.dest",
+      "label": "DEST",
+      "group": "PITCH ENV",
+      "kind": "choice",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "choices": [
+        "PITCH",
+        "OSC 2",
+        "OSC 3",
+        "FM"
+      ]
+    },
+    {
+      "id": "filter2.on",
+      "label": "FILTER 2",
+      "group": "FILTER 2",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "filter2.type",
+      "label": "TYPE",
+      "group": "FILTER 2",
+      "kind": "choice",
+      "min": 0,
+      "max": 4,
+      "default": 0,
+      "choices": [
+        "HP12",
+        "LP12",
+        "BP12",
+        "NOTCH",
+        "COMB"
+      ]
+    },
+    {
+      "id": "filter2.cutoff_hz",
+      "label": "CUTOFF",
+      "group": "FILTER 2",
+      "kind": "float",
+      "min": 30,
+      "max": 18000,
+      "default": 200,
+      "unit": "Hz"
+    },
+    {
+      "id": "filter2.res",
+      "label": "RES",
+      "group": "FILTER 2",
+      "kind": "float",
+      "min": 0,
+      "max": 0.98,
+      "default": 0.1
+    },
+    {
+      "id": "filter2.key_track",
+      "label": "KEY",
+      "group": "FILTER 2",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "filter2.routing",
+      "label": "ROUTING",
+      "group": "FILTER 2",
+      "kind": "choice",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "choices": [
+        "SERIAL",
+        "PARALLEL"
+      ]
     },
     {
       "id": "lfo1.shape",
@@ -586,14 +1159,74 @@
       "group": "LFO 1",
       "kind": "choice",
       "min": 0,
-      "max": 4,
+      "max": 64,
       "default": 0,
       "choices": [
         "TRI",
         "SINE",
         "SQUARE",
         "SAW",
-        "S&H"
+        "S&H",
+        "SOFT SAW",
+        "BRIGHT SAW",
+        "SAW STACK",
+        "SOFT SQUARE",
+        "PULSE 25",
+        "PULSE 12",
+        "DOUBLE PULSE",
+        "SKEW TRIANGLE",
+        "BRIGHT TRIANGLE",
+        "NOTCHED SAW",
+        "STAIRS 8",
+        "STAIRS 4",
+        "SYNC 2",
+        "SYNC 3",
+        "SYNC 4",
+        "SYNC SAW",
+        "SYNC SWEEP",
+        "FOLDED SINE",
+        "DEEP FOLD",
+        "CLIPPED SINE",
+        "HALF SINE",
+        "RECTIFIED SINE",
+        "CRUSHED SAW",
+        "CRUSHED SINE",
+        "SPIKE",
+        "DRAWBAR 16 8",
+        "FULL DRAWBAR",
+        "JAZZ DRAWBAR",
+        "PIPE",
+        "REED",
+        "ODD STACK",
+        "EVEN STACK",
+        "COMB 5",
+        "VOWEL AH",
+        "VOWEL EH",
+        "VOWEL EE",
+        "VOWEL OH",
+        "VOWEL OO",
+        "NASAL",
+        "PLUCK",
+        "BASS STRING",
+        "TINE",
+        "CLAV",
+        "MUTED STRING",
+        "BELL",
+        "GLASS",
+        "METAL",
+        "FM 2",
+        "FM 3",
+        "BRIGHT FM",
+        "BUZZ",
+        "GRIT",
+        "ROUGH",
+        "NOISE CYCLE",
+        "DIGIT",
+        "OCTAVES",
+        "FIFTHS",
+        "POWER CHORD",
+        "MAJOR",
+        "MINOR"
       ]
     },
     {
@@ -604,8 +1237,40 @@
       "min": 0.02,
       "max": 40,
       "default": 5,
-      "unit": "Hz",
-      "skew": 0.35
+      "unit": "Hz"
+    },
+    {
+      "id": "lfo1.sync",
+      "label": "SYNC",
+      "group": "LFO 1",
+      "kind": "choice",
+      "min": 0,
+      "max": 12,
+      "default": 0,
+      "choices": [
+        "FREE",
+        "1/1",
+        "1/2",
+        "1/4",
+        "1/8",
+        "1/16",
+        "1/32",
+        "1/4d",
+        "1/8d",
+        "1/16d",
+        "1/4t",
+        "1/8t",
+        "1/16t"
+      ]
+    },
+    {
+      "id": "lfo1.keytrack",
+      "label": "KEY",
+      "group": "LFO 1",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
     },
     {
       "id": "lfo1.dest",
@@ -613,13 +1278,15 @@
       "group": "LFO 1",
       "kind": "choice",
       "min": 0,
-      "max": 3,
+      "max": 5,
       "default": 1,
       "choices": [
         "PITCH",
         "CUTOFF",
         "AMP",
-        "PW"
+        "PW",
+        "FORMANT",
+        "MORPH"
       ]
     },
     {
@@ -639,8 +1306,7 @@
       "min": 0,
       "max": 5000,
       "default": 0,
-      "unit": "ms",
-      "skew": 0.4
+      "unit": "ms"
     },
     {
       "id": "lfo2.shape",
@@ -648,14 +1314,74 @@
       "group": "LFO 2",
       "kind": "choice",
       "min": 0,
-      "max": 4,
+      "max": 64,
       "default": 0,
       "choices": [
         "TRI",
         "SINE",
         "SQUARE",
         "SAW",
-        "S&H"
+        "S&H",
+        "SOFT SAW",
+        "BRIGHT SAW",
+        "SAW STACK",
+        "SOFT SQUARE",
+        "PULSE 25",
+        "PULSE 12",
+        "DOUBLE PULSE",
+        "SKEW TRIANGLE",
+        "BRIGHT TRIANGLE",
+        "NOTCHED SAW",
+        "STAIRS 8",
+        "STAIRS 4",
+        "SYNC 2",
+        "SYNC 3",
+        "SYNC 4",
+        "SYNC SAW",
+        "SYNC SWEEP",
+        "FOLDED SINE",
+        "DEEP FOLD",
+        "CLIPPED SINE",
+        "HALF SINE",
+        "RECTIFIED SINE",
+        "CRUSHED SAW",
+        "CRUSHED SINE",
+        "SPIKE",
+        "DRAWBAR 16 8",
+        "FULL DRAWBAR",
+        "JAZZ DRAWBAR",
+        "PIPE",
+        "REED",
+        "ODD STACK",
+        "EVEN STACK",
+        "COMB 5",
+        "VOWEL AH",
+        "VOWEL EH",
+        "VOWEL EE",
+        "VOWEL OH",
+        "VOWEL OO",
+        "NASAL",
+        "PLUCK",
+        "BASS STRING",
+        "TINE",
+        "CLAV",
+        "MUTED STRING",
+        "BELL",
+        "GLASS",
+        "METAL",
+        "FM 2",
+        "FM 3",
+        "BRIGHT FM",
+        "BUZZ",
+        "GRIT",
+        "ROUGH",
+        "NOISE CYCLE",
+        "DIGIT",
+        "OCTAVES",
+        "FIFTHS",
+        "POWER CHORD",
+        "MAJOR",
+        "MINOR"
       ]
     },
     {
@@ -666,8 +1392,40 @@
       "min": 0.02,
       "max": 40,
       "default": 5,
-      "unit": "Hz",
-      "skew": 0.35
+      "unit": "Hz"
+    },
+    {
+      "id": "lfo2.sync",
+      "label": "SYNC",
+      "group": "LFO 2",
+      "kind": "choice",
+      "min": 0,
+      "max": 12,
+      "default": 0,
+      "choices": [
+        "FREE",
+        "1/1",
+        "1/2",
+        "1/4",
+        "1/8",
+        "1/16",
+        "1/32",
+        "1/4d",
+        "1/8d",
+        "1/16d",
+        "1/4t",
+        "1/8t",
+        "1/16t"
+      ]
+    },
+    {
+      "id": "lfo2.keytrack",
+      "label": "KEY",
+      "group": "LFO 2",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
     },
     {
       "id": "lfo2.dest",
@@ -675,13 +1433,15 @@
       "group": "LFO 2",
       "kind": "choice",
       "min": 0,
-      "max": 3,
+      "max": 5,
       "default": 1,
       "choices": [
         "PITCH",
         "CUTOFF",
         "AMP",
-        "PW"
+        "PW",
+        "FORMANT",
+        "MORPH"
       ]
     },
     {
@@ -701,8 +1461,162 @@
       "min": 0,
       "max": 5000,
       "default": 0,
-      "unit": "ms",
-      "skew": 0.4
+      "unit": "ms"
+    },
+    {
+      "id": "lfo3.shape",
+      "label": "SHAPE",
+      "group": "LFO 3",
+      "kind": "choice",
+      "min": 0,
+      "max": 64,
+      "default": 0,
+      "choices": [
+        "TRI",
+        "SINE",
+        "SQUARE",
+        "SAW",
+        "S&H",
+        "SOFT SAW",
+        "BRIGHT SAW",
+        "SAW STACK",
+        "SOFT SQUARE",
+        "PULSE 25",
+        "PULSE 12",
+        "DOUBLE PULSE",
+        "SKEW TRIANGLE",
+        "BRIGHT TRIANGLE",
+        "NOTCHED SAW",
+        "STAIRS 8",
+        "STAIRS 4",
+        "SYNC 2",
+        "SYNC 3",
+        "SYNC 4",
+        "SYNC SAW",
+        "SYNC SWEEP",
+        "FOLDED SINE",
+        "DEEP FOLD",
+        "CLIPPED SINE",
+        "HALF SINE",
+        "RECTIFIED SINE",
+        "CRUSHED SAW",
+        "CRUSHED SINE",
+        "SPIKE",
+        "DRAWBAR 16 8",
+        "FULL DRAWBAR",
+        "JAZZ DRAWBAR",
+        "PIPE",
+        "REED",
+        "ODD STACK",
+        "EVEN STACK",
+        "COMB 5",
+        "VOWEL AH",
+        "VOWEL EH",
+        "VOWEL EE",
+        "VOWEL OH",
+        "VOWEL OO",
+        "NASAL",
+        "PLUCK",
+        "BASS STRING",
+        "TINE",
+        "CLAV",
+        "MUTED STRING",
+        "BELL",
+        "GLASS",
+        "METAL",
+        "FM 2",
+        "FM 3",
+        "BRIGHT FM",
+        "BUZZ",
+        "GRIT",
+        "ROUGH",
+        "NOISE CYCLE",
+        "DIGIT",
+        "OCTAVES",
+        "FIFTHS",
+        "POWER CHORD",
+        "MAJOR",
+        "MINOR"
+      ]
+    },
+    {
+      "id": "lfo3.rate_hz",
+      "label": "RATE",
+      "group": "LFO 3",
+      "kind": "float",
+      "min": 0.02,
+      "max": 40,
+      "default": 5,
+      "unit": "Hz"
+    },
+    {
+      "id": "lfo3.sync",
+      "label": "SYNC",
+      "group": "LFO 3",
+      "kind": "choice",
+      "min": 0,
+      "max": 12,
+      "default": 0,
+      "choices": [
+        "FREE",
+        "1/1",
+        "1/2",
+        "1/4",
+        "1/8",
+        "1/16",
+        "1/32",
+        "1/4d",
+        "1/8d",
+        "1/16d",
+        "1/4t",
+        "1/8t",
+        "1/16t"
+      ]
+    },
+    {
+      "id": "lfo3.keytrack",
+      "label": "KEY",
+      "group": "LFO 3",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "lfo3.dest",
+      "label": "DEST",
+      "group": "LFO 3",
+      "kind": "choice",
+      "min": 0,
+      "max": 5,
+      "default": 1,
+      "choices": [
+        "PITCH",
+        "CUTOFF",
+        "AMP",
+        "PW",
+        "FORMANT",
+        "MORPH"
+      ]
+    },
+    {
+      "id": "lfo3.amount",
+      "label": "AMOUNT",
+      "group": "LFO 3",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "lfo3.delay_ms",
+      "label": "DELAY",
+      "group": "LFO 3",
+      "kind": "float",
+      "min": 0,
+      "max": 5000,
+      "default": 0,
+      "unit": "ms"
     },
     {
       "id": "glide_ms",
@@ -712,8 +1626,7 @@
       "min": 0,
       "max": 3000,
       "default": 0,
-      "unit": "ms",
-      "skew": 0.4
+      "unit": "ms"
     },
     {
       "id": "mono",
@@ -743,6 +1656,16 @@
       "default": 0
     },
     {
+      "id": "voicing.bend_range",
+      "label": "BEND RANGE",
+      "group": "VOICE",
+      "kind": "float",
+      "min": 0,
+      "max": 24,
+      "default": 2,
+      "unit": "st"
+    },
+    {
       "id": "fx.chorus.on",
       "label": "CHORUS",
       "group": "CHORUS",
@@ -759,8 +1682,7 @@
       "min": 0.05,
       "max": 8,
       "default": 0.8,
-      "unit": "Hz",
-      "skew": 0.4
+      "unit": "Hz"
     },
     {
       "id": "fx.chorus.depth_ms",
@@ -798,8 +1720,7 @@
       "min": 10,
       "max": 2000,
       "default": 380,
-      "unit": "ms",
-      "skew": 0.5
+      "unit": "ms"
     },
     {
       "id": "fx.delay.feedback",
@@ -818,6 +1739,30 @@
       "min": 0,
       "max": 1,
       "default": 0.2
+    },
+    {
+      "id": "fx.delay.sync",
+      "label": "SYNC",
+      "group": "DELAY",
+      "kind": "choice",
+      "min": 0,
+      "max": 12,
+      "default": 0,
+      "choices": [
+        "FREE",
+        "1/1",
+        "1/2",
+        "1/4",
+        "1/8",
+        "1/16",
+        "1/32",
+        "1/4d",
+        "1/8d",
+        "1/16d",
+        "1/4t",
+        "1/8t",
+        "1/16t"
+      ]
     },
     {
       "id": "ir.mix",
@@ -846,6 +1791,25 @@
       "max": 24,
       "default": 0,
       "unit": "dB"
+    },
+    {
+      "id": "analogue.amount",
+      "label": "ANALOGUE",
+      "group": "ANALOGUE",
+      "kind": "float",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "unit": "%"
+    },
+    {
+      "id": "analogue.voice",
+      "label": "VOICE",
+      "group": "ANALOGUE",
+      "kind": "int",
+      "min": 1,
+      "max": 20,
+      "default": 5
     },
     {
       "id": "fx.br108.on",
@@ -998,8 +1962,7 @@
       "min": 0.05,
       "max": 5,
       "default": 0.3,
-      "unit": "Hz",
-      "skew": 0.4
+      "unit": "Hz"
     },
     {
       "id": "fx.phaser.on",
@@ -1027,8 +1990,7 @@
       "min": 0.05,
       "max": 5,
       "default": 0.5,
-      "unit": "Hz",
-      "skew": 0.4
+      "unit": "Hz"
     },
     {
       "id": "fx.fuzz.on",
@@ -1111,8 +2073,234 @@
       "min": 1,
       "max": 40,
       "default": 4,
-      "unit": "x",
-      "skew": 0.5
+      "unit": "x"
+    },
+    {
+      "id": "fx.formant.on",
+      "label": "FORMANT",
+      "group": "FORMANT",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "fx.formant.vowel_a",
+      "label": "VOWEL 1",
+      "group": "FORMANT",
+      "kind": "choice",
+      "min": 0,
+      "max": 10,
+      "default": 0,
+      "choices": [
+        "A",
+        "E",
+        "I",
+        "O",
+        "U",
+        "Ä",
+        "Ö",
+        "Ü",
+        "Å",
+        "OO",
+        "UH"
+      ]
+    },
+    {
+      "id": "fx.formant.vowel_b",
+      "label": "VOWEL 2",
+      "group": "FORMANT",
+      "kind": "choice",
+      "min": 0,
+      "max": 10,
+      "default": 3,
+      "choices": [
+        "A",
+        "E",
+        "I",
+        "O",
+        "U",
+        "Ä",
+        "Ö",
+        "Ü",
+        "Å",
+        "OO",
+        "UH"
+      ]
+    },
+    {
+      "id": "fx.formant.morph",
+      "label": "MORPH",
+      "group": "FORMANT",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "fx.formant.amount",
+      "label": "MIX",
+      "group": "FORMANT",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 1
+    },
+    {
+      "id": "fx.formant.res",
+      "label": "RES",
+      "group": "FORMANT",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0.6
+    },
+    {
+      "id": "fx.formant.shift",
+      "label": "SHIFT",
+      "group": "FORMANT",
+      "kind": "float",
+      "min": -12,
+      "max": 12,
+      "default": 0,
+      "unit": "st"
+    },
+    {
+      "id": "fx.comp.on",
+      "label": "COMPRESSOR",
+      "group": "COMPRESSOR",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "fx.comp.amount",
+      "label": "AMOUNT",
+      "group": "COMPRESSOR",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0.3
+    },
+    {
+      "id": "fx.comp.attack_ms",
+      "label": "ATTACK",
+      "group": "COMPRESSOR",
+      "kind": "float",
+      "min": 0.1,
+      "max": 200,
+      "default": 5,
+      "unit": "ms"
+    },
+    {
+      "id": "fx.comp.release_ms",
+      "label": "RELEASE",
+      "group": "COMPRESSOR",
+      "kind": "float",
+      "min": 5,
+      "max": 2000,
+      "default": 120,
+      "unit": "ms"
+    },
+    {
+      "id": "fx.reverb.on",
+      "label": "REVERB",
+      "group": "REVERB",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "fx.reverb.mix",
+      "label": "MIX",
+      "group": "REVERB",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0.3
+    },
+    {
+      "id": "fx.reverb.size",
+      "label": "SIZE",
+      "group": "REVERB",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0.5
+    },
+    {
+      "id": "fx.reverb.damp",
+      "label": "DAMP",
+      "group": "REVERB",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0.5
+    },
+    {
+      "id": "fx.ott.on",
+      "label": "OTT",
+      "group": "OTT",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "fx.ott.depth",
+      "label": "DEPTH",
+      "group": "OTT",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0.5
+    },
+    {
+      "id": "fx.ott.time",
+      "label": "TIME",
+      "group": "OTT",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0.5
+    },
+    {
+      "id": "fx.fold.on",
+      "label": "FOLD",
+      "group": "FOLD",
+      "kind": "bool",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "fx.fold.amount",
+      "label": "AMOUNT",
+      "group": "FOLD",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0.4
+    },
+    {
+      "id": "fx.fold.shape",
+      "label": "SHAPE",
+      "group": "FOLD",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "fx.blend",
+      "label": "BLEND",
+      "group": "POST",
+      "kind": "float",
+      "min": 0,
+      "max": 1,
+      "default": 1
     },
     {
       "id": "mix.gain_db",
@@ -1134,6 +2322,30 @@
       "default": 0
     },
     {
+      "id": "mix.width",
+      "label": "WIDTH",
+      "group": "MIX",
+      "kind": "float",
+      "min": 0,
+      "max": 2,
+      "default": 1
+    },
+    {
+      "id": "mix.width_mode",
+      "label": "WIDTH MODE",
+      "group": "MIX",
+      "kind": "choice",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "choices": [
+        "QUIET",
+        "CALM",
+        "PRESENT",
+        "DEEP"
+      ]
+    },
+    {
       "id": "mix.limit_db",
       "label": "LIMITER",
       "group": "MIX",
@@ -1142,47 +2354,6 @@
       "max": 0,
       "default": 0,
       "unit": "dB"
-    },
-    {
-      "id": "analogue.voice",
-      "label": "VOICE",
-      "group": "ANALOGUE",
-      "kind": "choice",
-      "min": 0,
-      "max": 19,
-      "default": 4,
-      "choices": [
-        "Weight 01",
-        "Warm 01",
-        "Big 01",
-        "Outlier 01",
-        "Clean 01",
-        "Outlier 02",
-        "Bright 01",
-        "Tidy 01",
-        "Weight 02",
-        "Soft 01",
-        "Lean 01",
-        "Lean 02",
-        "Big 02",
-        "Bright 02",
-        "Soft 02",
-        "Clean 02",
-        "Tidy 02",
-        "Smooth 01",
-        "Warm 02",
-        "Smooth 02"
-      ]
-    },
-    {
-      "id": "analogue.amount",
-      "label": "AMOUNT",
-      "group": "ANALOGUE",
-      "kind": "int",
-      "min": 0,
-      "max": 100,
-      "default": 0,
-      "unit": "%"
     }
   ]
 }
