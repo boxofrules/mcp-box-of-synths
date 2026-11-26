@@ -1,0 +1,145 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "version": "1.0",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "box-of-synths-mcp",
+    "title": "Box Of Synths MCP Server",
+    "version": "0.2.0"
+  },
+  "description": "Box Of Synths tools over MCP: the parameter registry, the patch recipe schema, knowledge-base search, patch design/render/validate, theme building, the local preset library, the running plugin's Inbox and Outbox (MCP mode: the agent is the designer) with its status, and the player's Waveform Analyser runs from boxofsynths.com.",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://mcp-synths.boxofrules.com/mcp"
+  },
+  "authentication": {
+    "required": false
+  },
+  "tools": [
+    {
+      "name": "get_capabilities",
+      "title": "What this build can do",
+      "description": "The capability descriptor: every closed vocabulary in the recipe contract, the hard limits, the size of the parameter registry and knowledge base, which optional features are available on this machine right now, and the suggested order of calls. Start here."
+    },
+    {
+      "name": "contract_version",
+      "title": "Recipe contract version",
+      "description": "Which recipe schema this server stamps on what it writes and the oldest it will still read. Pass the highest schema you understand as `client` and it says whether the two can interoperate."
+    },
+    {
+      "name": "list_params",
+      "title": "List parameters",
+      "description": "The full addressable parameter registry: id, label, group, kind, min, max, default, unit, choices. Optional group filter."
+    },
+    {
+      "name": "get_schema",
+      "title": "Get patch schema",
+      "description": "The Box Of Synths patch recipe as a real JSON Schema document (schema version 2, the IR block, slots, and the on flag on controls)."
+    },
+    {
+      "name": "search_knowledge",
+      "title": "Search knowledge base",
+      "description": "Text search over the synth knowledge base (synths, iconic, fx, drum_machines), ranked by token overlap."
+    },
+    {
+      "name": "resolve_identity",
+      "title": "Resolve a request to a record and a synth",
+      "description": "Runs the designer's own identity gate over a free-text request and reports what it matched -- the iconic record and the synth architecture, each with its score -- without designing anything. The retrieval-only path."
+    },
+    {
+      "name": "design_patch",
+      "title": "Design a patch",
+      "description": "Turns a natural-language request (plus optional family) into a complete, valid patch JSON."
+    },
+    {
+      "name": "render_patch",
+      "title": "Render a patch",
+      "description": "Renders a patch JSON to a WAV file and returns its path, duration and peak level."
+    },
+    {
+      "name": "validate_patch",
+      "title": "Validate a patch",
+      "description": "Validates a patch JSON against the recipe contract. Returns {valid, errors[]}."
+    },
+    {
+      "name": "clamp_patch",
+      "title": "Clamp a patch into the contract",
+      "description": "The forgiving counterpart to validate_patch: returns the canonical patch the plugin would load with every addressable parameter pulled into its registry range, plus `changes` naming every value that was clamped or dropped and `remaining_errors` for what clamping could not repair."
+    },
+    {
+      "name": "set_param",
+      "title": "Set a parameter",
+      "description": "Sets one registry parameter on a patch by id and value, clamped to its range and kind."
+    },
+    {
+      "name": "add_slot",
+      "title": "Add a control slot",
+      "description": "Pins a registry parameter onto a patch's user-visible slots row."
+    },
+    {
+      "name": "remove_slot",
+      "title": "Remove a control slot",
+      "description": "Removes a parameter from a patch's slots row."
+    },
+    {
+      "name": "make_theme",
+      "title": "Make a theme",
+      "description": "Builds a valid Box Of Synths theme JSON from a set of colours, validating hex values and filling missing keys with the defaults."
+    },
+    {
+      "name": "list_presets",
+      "title": "List presets",
+      "description": "Lists the user's local preset library (~/Music/Box of Rules/Synths). Read-only."
+    },
+    {
+      "name": "get_preset",
+      "title": "Get a preset",
+      "description": "Returns one preset's full patch JSON by name or slug. Read-only."
+    },
+    {
+      "name": "save_preset",
+      "title": "Save a preset",
+      "description": "Writes a patch JSON into the local preset library, slugified the same way the plugin does."
+    },
+    {
+      "name": "plugin_status",
+      "title": "Plugin status",
+      "description": "What the running Box Of Synths instance is doing, read from its status.json: version, method, MCP mode, the sound on the synth, the requests waiting in its Outbox."
+    },
+    {
+      "name": "plugin_read_requests",
+      "title": "Read the player's requests",
+      "description": "The requests the player typed while the plugin's method is MCP, oldest first, with the current patch and their standing note."
+    },
+    {
+      "name": "plugin_load_patch",
+      "title": "Load a patch into the plugin",
+      "description": "Drops a patch JSON in the plugin's Inbox; a running instance puts it on the synth as one undo step. `answers` clears the Outbox request it answers."
+    },
+    {
+      "name": "plugin_request_design",
+      "title": "Ask the plugin to design a sound",
+      "description": "Drops a design request in the plugin's Inbox; a running instance runs it through the player's chosen designer. Optional analysis_run aims it at a Waveform Analyser run."
+    },
+    {
+      "name": "plugin_set_theme",
+      "title": "Set the plugin's theme",
+      "description": "Changes the running plugin's look through its Inbox: a theme id (plugin_status lists them), a whole theme JSON from make_theme to install, and/or the appearance (dark, light, system)."
+    },
+    {
+      "name": "plugin_draw_wave",
+      "title": "Send a drawn waveform to the plugin",
+      "description": "Sends one cycle of a drawn wave (or a named shape) to the running plugin, which recreates it with its own matcher: free, no AI, no tokens. Saves every take, puts take 1 on the synth and returns how each was made and how close it came."
+    },
+    {
+      "name": "plugin_use_draw_take",
+      "title": "Use another take of a drawing",
+      "description": "Puts another take from an earlier plugin_draw_wave on the synth, by the id it returned."
+    },
+    {
+      "name": "list_analyses",
+      "title": "List Waveform Analyser runs",
+      "description": "The player's Waveform Analyser runs from boxofsynths.com (shared account and token wallet): uuid, type, label, file, and each run's measured fingerprint. Pass a uuid as analysis_run to plugin_request_design."
+    }
+  ]
+}

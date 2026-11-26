@@ -1,0 +1,47 @@
+{
+  "name": "mcp-box-of-synths",
+  "version": "0.2.0",
+  "description": "Box Of Synths MCP server: the parameter registry, the patch recipe schema, knowledge-base search, patch design/render/validate, themes, the local preset library, and the running plugin's Inbox and Outbox, over stdio or streamable HTTP",
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "start:stdio": "node dist/stdio.js",
+    "dev": "tsc && node dist/server.js",
+    "extract-params": "node scripts/extract-params.mjs",
+    "sync-knowledge": "node scripts/sync-knowledge.mjs",
+    "pretest": "tsc",
+    "test": "node --test dist/test/*.test.js",
+    "prepublishOnly": "node scripts/guard-publish.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "express": "^5.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  },
+  "private": true,
+  "bin": {
+    "mcp-box-of-synths": "dist/stdio.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "data",
+    "resources",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "private, not published"
+  }
+}
