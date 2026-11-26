@@ -107,6 +107,7 @@ function stage(dir) {
   mkdirSync(path.join(dir, 'data'), { recursive: true });
   for (const f of KB_FILES) copyFileSync(path.join(KNOWLEDGE, `${f}.json`), path.join(dir, 'data', `${f}.json`));
   copyFileSync(path.join(ROOT, 'data', 'params.generated.json'), path.join(dir, 'data', 'params.generated.json'));
+  copyFileSync(path.join(ROOT, 'data', 'contract.generated.json'), path.join(dir, 'data', 'contract.generated.json'));
   copyFileSync(path.join(ROOT, 'resources', 'connect-an-agent.txt'), path.join(dir, 'Connect an agent.txt'));
 }
 
