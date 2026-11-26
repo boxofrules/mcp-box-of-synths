@@ -8,6 +8,21 @@ The version tracks the plugin's.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-26
+
+### Fixed
+- **The knowledge base loads from the app's Database folder.** The server only read a fixed list
+  of file names in the old `{synths, iconic}` layout, so pointing `BOSYN_DATA_DIR` at the folder of
+  packs the app downloads (`{entries: [{kind, payload}]}`) loaded zero records. Reported on r/VSTi.
+  It now reads every `.json` and `.jsonl` in the folder the way the app does: site packs routed by
+  `kind`, whole knowledge files, bare arrays and one-record-a-line files routed by file name or the
+  record's shape. Catalog rows, learned designs and translations stay app-only. A record already
+  seen is not added twice.
+
+### Added
+- `BOSYN_DATA_DIR` can name several folders, separated like `PATH`, for example the installer's
+  data folder and the app's Database folder together.
+
 ## [0.3.0] - 2026-11-26
 
 ### Fixed

@@ -72,7 +72,10 @@ Everything except the knowledge base. With this repository alone:
 - the `plugin_*` tools drive Box Of Synths while it is open on the same machine: load a patch, ask for a design (made from the database unless you allow agents to spend in Settings, Advanced), set a theme, draw a wave;
 - `search_knowledge` and `resolve_identity` answer, but find nothing until the knowledge base is installed.
 
-The knowledge base ships with the Box Of Synths app. To use it, point `BOSYN_DATA_DIR` at its data folder.
+The knowledge base ships with the Box Of Synths app. To use it, point `BOSYN_DATA_DIR` at a folder that holds it: the
+`data` folder beside the installed server, or the app's own Database folder of downloaded packs
+(`~/Music/Box of Rules/Synths/Database` on macOS, `Music\Box of Rules\Synths\Database` on Windows). Every
+`.json` and `.jsonl` in it is read. To use both, separate them like `PATH` (`:` on macOS and Linux, `;` on Windows).
 
 ## Installation
 
